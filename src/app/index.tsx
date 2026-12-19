@@ -12,16 +12,18 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AccountAccess from '../components/account-access';
 import MainApp from '../components/main-app';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Answers } from '../types/profile';
 
-const INK = '#173C32';
-const MUTED = '#718078';
-const GREEN = '#287A60';
-const PALE = '#E8F1E9';
-const LINE = '#DCE5DD';
+const INK = '#292B2D';
+const MUTED = '#77746F';
+const ACCENT = '#B94F3C';
+const PALE = '#FCE8E1';
+const LINE = '#EAE3DA';
 const SURFACE = '#FFFFFF';
-const BACKGROUND = '#F5F7F2';
+const BACKGROUND = '#F7F3EC';
 const TOTAL_STEPS = 6;
 
 const initialAnswers: Answers = {
@@ -88,7 +90,7 @@ function Field({
         keyboardType={keyboardType ?? 'default'}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#9AA69E"
+        placeholderTextColor="#9B938B"
         secureTextEntry={secureTextEntry}
         style={styles.input}
         value={value}
@@ -112,12 +114,17 @@ export default function IndexScreen() {
     setProfile(savedProfile);
     AsyncStorage.setItem('home-workout-profile', JSON.stringify(savedProfile)).catch(() => {});
   };
+  const updateProfile = (answers: Answers) => {
+    setProfile(answers);
+    AsyncStorage.setItem('home-workout-profile', JSON.stringify(answers)).catch(() => {});
+  };
   const resetProfile = () => {
+    supabase?.auth.signOut().catch(() => {});
     setProfile(null);
     AsyncStorage.multiRemove(['home-workout-profile', 'home-workout-state']).catch(() => {});
   };
-  if (!ready) return <SafeAreaView style={styles.safeArea}><View style={styles.loading}><ActivityIndicator color={GREEN} /><Text style={styles.subtitle}>Loading your training plan…</Text></View></SafeAreaView>;
-  return profile ? <MainApp profile={profile} onResetProfile={resetProfile} /> : <OnboardingFlow onComplete={completeOnboarding} />;
+  if (!ready) return <SafeAreaView style={styles.safeArea}><View style={styles.loading}><ActivityIndicator color={ACCENT} /><Text style={styles.subtitle}>Loading your training plan…</Text></View></SafeAreaView>;
+  return profile ? <MainApp profile={profile} onResetProfile={resetProfile} onProfileUpdate={updateProfile} /> : <OnboardingFlow onComplete={completeOnboarding} />;
 }
 
 function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void }) {
@@ -126,8 +133,11 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [saveError, setSaveError] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [confirmationRequired, setConfirmationRequired] = useState(false);
+  const [profileSyncWarning, setProfileSyncWarning] = useState('');
+  const [signInOpen, setSignInOpen] = useState(false);
   const [formError, setFormError] = useState('');
 
   const update = (key: keyof Answers, value: string) =>
@@ -154,18 +164,75 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
       return;
     }
     setFormError('');
+    setProfileSyncWarning('');
     setStep((current) => current + 1);
   };
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
     if (!name.trim() || !email.includes('@') || password.length < 8) {
       setFormError('Enter your name, a valid email, and a password with at least 8 characters.');
       return;
     }
     setFormError('');
-    setSaveError(false);
-    setAnswers((current) => ({ ...current, accountName: name.trim(), email: email.trim() }));
-    setComplete(true);
+    if (!isSupabaseConfigured || !supabase) {
+      setFormError('Account setup is unavailable. Check the Supabase settings in your local .env file.');
+      return;
+    }
+
+    const heightCm = Number(answers.height);
+    const currentWeightKg = Number(answers.weight);
+    const targetWeightKg = Number(answers.targetWeight);
+    const birthYear = Number(answers.birthYear);
+    const workoutsPerWeek = Number(answers.frequency.match(/\d+/)?.[0] ?? 0);
+    if (
+      !Number.isFinite(heightCm) || heightCm <= 0 ||
+      !Number.isFinite(currentWeightKg) || currentWeightKg <= 0 ||
+      !Number.isFinite(targetWeightKg) || targetWeightKg <= 0 ||
+      !Number.isInteger(birthYear) || birthYear < 1900 || birthYear > 2100 ||
+      workoutsPerWeek < 0 || workoutsPerWeek > 7
+    ) {
+      setFormError('Check your height, weight, birth year, and workout frequency.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { display_name: name.trim() } },
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error('Your account could not be created. Please try again.');
+
+      setConfirmationRequired(!data.session);
+      if (data.session) {
+        const { error: profileError } = await supabase.from('profiles').upsert({
+          id: data.user.id,
+          display_name: name.trim(),
+          gender: answers.gender,
+          birth_year: birthYear,
+          height_cm: heightCm,
+          current_weight_kg: currentWeightKg,
+          target_weight_kg: targetWeightKg,
+          fitness_goal: answers.goal,
+          fitness_level: answers.level,
+          workouts_per_week: workoutsPerWeek,
+        }, { onConflict: 'id' });
+        if (profileError) {
+          setProfileSyncWarning('Your account was created, but your profile could not be backed up yet. You can continue using the app.');
+        }
+      }
+
+      const savedAnswers = { ...answers, accountName: name.trim(), email: email.trim() };
+      await AsyncStorage.setItem('home-workout-profile', JSON.stringify(savedAnswers)).catch(() => {});
+      setAnswers(savedAnswers);
+      setComplete(true);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not create your account. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const goBack = () => {
@@ -174,18 +241,35 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
       setComplete(false);
       return;
     }
-    if (saveError) {
-      setSaveError(false);
-      return;
-    }
     if (step > 1) setStep((current) => current - 1);
   };
 
+  if (signInOpen) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.topBar}>
+          <Pressable accessibilityRole="button" onPress={() => setSignInOpen(false)} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
+          <Text style={styles.brand}>HOME<Text style={styles.brandAccent}>WORKOUT</Text></Text>
+          <Text style={styles.stepLabel}>ACCOUNT</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <AccountAccess
+            profile={initialAnswers}
+            onProfileChange={() => {}}
+            createProfileIfMissing={false}
+            onDone={(_email, savedProfile) => onComplete(savedProfile)}
+          />
+          <Pressable accessibilityRole="button" onPress={() => setSignInOpen(false)} style={styles.previewLink}>
+            <Text style={styles.previewText}>Back to onboarding</Text>
+          </Pressable>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   const title = complete
     ? 'You’re ready to begin'
-    : saveError
-      ? 'Couldn’t save your account'
-      : step === TOTAL_STEPS + 1
+    : step === TOTAL_STEPS + 1
         ? 'Create your account'
         : [
             'Tell us your gender',
@@ -197,10 +281,12 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           ][step - 1];
 
   const subtitle = complete
-    ? 'Your profile is ready. Your 30-day Full Body Reset starts here.'
-    : saveError
-      ? 'Your questionnaire answers are still on this device. Retry when you’re ready.'
-      : step === TOTAL_STEPS + 1
+    ? confirmationRequired
+      ? 'Check your email to confirm your account. Your workout profile is saved on this device for now.'
+      : profileSyncWarning
+        ? profileSyncWarning
+        : 'Your profile is saved. Your 30-day Full Body Reset starts here.'
+    : step === TOTAL_STEPS + 1
         ? 'Save your profile details and get ready for your 30-day Full Body Reset challenge.'
         : [
             'This helps us personalize your training and workout intensity.',
@@ -224,11 +310,11 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           )}
           <Text style={styles.brand}>HOME<Text style={styles.brandAccent}>WORKOUT</Text></Text>
           <Text style={styles.stepLabel}>
-            {complete ? 'DONE' : saveError ? 'SAVE' : step === TOTAL_STEPS + 1 ? 'FINAL' : `${step} / ${TOTAL_STEPS}`}
+            {complete ? 'DONE' : step === TOTAL_STEPS + 1 ? 'FINAL' : `${step} / ${TOTAL_STEPS}`}
           </Text>
         </View>
 
-        {!complete && !saveError && step <= TOTAL_STEPS && (
+        {!complete && step <= TOTAL_STEPS && (
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${(step / TOTAL_STEPS) * 100}%` }]} />
           </View>
@@ -240,7 +326,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           showsVerticalScrollIndicator={false}>
           <View style={styles.headingBlock}>
             <Text style={styles.eyebrow}>
-              {complete ? 'PROFILE SAVED' : saveError ? 'TRY AGAIN' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
+              {complete ? 'PROFILE SAVED' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
             </Text>
             <Text style={styles.heading}>{title}</Text>
             <Text style={styles.subtitle}>{subtitle}</Text>
@@ -251,16 +337,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
               <Text style={styles.successMark}>✓</Text>
               <Text style={styles.successTitle}>Full Body Reset</Text>
               <Text style={styles.successCopy}>30 days · 5 workouts per week</Text>
-              <Text style={styles.successNote}>Your answers are saved for this app session.</Text>
-            </View>
-          ) : saveError ? (
-            <View style={styles.errorCard}>
-              <Text style={styles.errorMark}>!</Text>
-              <Text style={styles.errorTitle}>Answers preserved (6 of 6)</Text>
-              <Text style={styles.errorCopy}>{answers.goal || 'Fitness goal'} · {answers.weight} kg → {answers.targetWeight} kg · {answers.level || 'Level'} · {selectedFrequency}</Text>
-              <Pressable onPress={() => setSaveError(false)} style={styles.secondaryButton}>
-                <Text style={styles.secondaryButtonText}>Edit account details</Text>
-              </Pressable>
+              <Text style={styles.successNote}>{confirmationRequired ? 'Confirm your email to enable cloud backup.' : profileSyncWarning ? 'Your answers are saved on this device.' : 'Your answers are saved to your account.'}</Text>
             </View>
           ) : step === 1 ? (
             <View style={styles.options}>
@@ -318,44 +395,35 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
             </View>
           ) : (
             <View style={styles.options}>
-              {saveError ? null : (
-                <View style={styles.formCard}>
-                  <View style={styles.readyBadge}><Text style={styles.readyBadgeText}>✓  6 PROFILE PREFERENCES READY TO SAVE</Text></View>
-                  <Text style={styles.summary}>{answers.goal} · {answers.weight} kg → {answers.targetWeight} kg · {answers.level} · {answers.frequency}</Text>
-                  <Field label="Full name" value={name} onChangeText={setName} placeholder="Your name" />
-                  <Field label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
-                  <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />
-                </View>
-              )}
+              <View style={styles.formCard}>
+                <View style={styles.readyBadge}><Text style={styles.readyBadgeText}>✓  6 PROFILE PREFERENCES READY TO SAVE</Text></View>
+                <Text style={styles.summary}>{answers.goal} · {answers.weight} kg → {answers.targetWeight} kg · {answers.level} · {answers.frequency}</Text>
+                <Field label="Full name" value={name} onChangeText={setName} placeholder="Your name" />
+                <Field label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
+                <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />
+              </View>
             </View>
           )}
 
           {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
 
-          {!complete && !saveError && step <= TOTAL_STEPS ? (
+          {!complete && step <= TOTAL_STEPS ? (
             <Pressable accessibilityRole="button" onPress={goNext} style={styles.primaryButton}>
               <Text style={styles.primaryButtonText}>{step === TOTAL_STEPS ? 'Continue to create account' : 'Continue'}</Text>
               <Text style={styles.primaryArrow}>→</Text>
             </Pressable>
           ) : null}
 
-          {!complete && !saveError && step === TOTAL_STEPS + 1 ? (
+          {!complete && step === TOTAL_STEPS + 1 ? (
             <>
-              <Pressable accessibilityRole="button" onPress={saveProfile} style={styles.primaryButton}>
-                <Text style={styles.primaryButtonText}>Create account & save answers</Text>
-                <Text style={styles.primaryArrow}>→</Text>
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving} onPress={saveProfile} style={[styles.primaryButton, saving && { opacity: 0.65 }]}>
+                <Text style={styles.primaryButtonText}>{saving ? 'Creating account…' : 'Create account & save answers'}</Text>
+                <Text style={styles.primaryArrow}>{saving ? '' : '→'}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => { setSaveError(true); setFormError(''); }} style={styles.previewLink}>
-                <Text style={styles.previewText}>Preview save error & retry state</Text>
+              <Pressable accessibilityRole="button" onPress={() => { setFormError(''); setSignInOpen(true); }} style={styles.previewLink}>
+                <Text style={styles.previewText}>Already have an account? Sign in</Text>
               </Pressable>
             </>
-          ) : null}
-
-          {saveError ? (
-            <Pressable accessibilityRole="button" onPress={() => { setSaveError(false); setComplete(true); }} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>Retry saving</Text>
-              <Text style={styles.primaryArrow}>↻</Text>
-            </Pressable>
           ) : null}
 
           {complete ? (
@@ -379,30 +447,30 @@ const styles = StyleSheet.create({
   backButton: { position: 'absolute', left: 18, width: 38, height: 38, borderRadius: 19, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
   backText: { color: INK, fontSize: 29, lineHeight: 32, marginTop: -3 },
   brand: { color: INK, fontSize: 12, fontWeight: '900', letterSpacing: 1.7 },
-  brandAccent: { color: GREEN },
+  brandAccent: { color: ACCENT },
   stepLabel: { position: 'absolute', right: 22, color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  progressTrack: { height: 3, backgroundColor: '#E2E9E2', marginHorizontal: 22, borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: 3, backgroundColor: GREEN, borderRadius: 2 },
+  progressTrack: { height: 3, backgroundColor: '#EEE6DD', marginHorizontal: 22, borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: 3, backgroundColor: ACCENT, borderRadius: 2 },
   scrollContent: { paddingHorizontal: 22, paddingTop: 27, paddingBottom: 18 },
   headingBlock: { marginBottom: 22 },
-  eyebrow: { color: GREEN, fontSize: 10, fontWeight: '800', letterSpacing: 1.8, marginBottom: 10 },
+  eyebrow: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1.8, marginBottom: 10 },
   heading: { color: INK, fontSize: 29, lineHeight: 35, fontWeight: '800', letterSpacing: -0.7 },
   subtitle: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 9 },
   options: { gap: 10 },
-  choice: { minHeight: 66, borderRadius: 15, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  choiceSelected: { backgroundColor: '#F0F6F0', borderColor: GREEN, borderWidth: 1.5 },
+  choice: { minHeight: 68, borderRadius: 19, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingVertical: 15, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  choiceSelected: { backgroundColor: '#FCE8E1', borderColor: ACCENT, borderWidth: 1.5 },
   choiceCopy: { flex: 1, paddingRight: 12 },
   choiceTitle: { color: INK, fontWeight: '700', fontSize: 15 },
   choiceSubtitle: { color: MUTED, fontSize: 12, lineHeight: 17, marginTop: 4 },
-  radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.5, borderColor: '#BBC9BE', alignItems: 'center', justifyContent: 'center' },
-  radioSelected: { borderColor: GREEN },
-  radioDot: { height: 11, width: 11, borderRadius: 6, backgroundColor: GREEN },
-  primaryButton: { minHeight: 56, paddingHorizontal: 19, borderRadius: 15, backgroundColor: INK, marginTop: 19, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
-  primaryArrow: { color: '#FFFFFF', fontSize: 22, fontWeight: '500', marginLeft: 12 },
-  formCard: { borderRadius: 17, padding: 17, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, gap: 14 },
+  radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.5, borderColor: '#C9C1B8', alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: ACCENT },
+  radioDot: { height: 11, width: 11, borderRadius: 6, backgroundColor: ACCENT },
+  primaryButton: { minHeight: 58, paddingHorizontal: 20, borderRadius: 17, backgroundColor: '#F08A72', marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  primaryButtonText: { color: INK, fontSize: 15, fontWeight: '800', flexShrink: 1 },
+  primaryArrow: { color: INK, fontSize: 22, fontWeight: '700', marginLeft: 12 },
+  formCard: { borderRadius: 20, padding: 18, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, gap: 14 },
   unitPill: { alignSelf: 'flex-start', backgroundColor: PALE, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12 },
-  unitText: { color: GREEN, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  unitText: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   twoFields: { flexDirection: 'row', gap: 12 },
   halfField: { flex: 1 },
   fieldWrap: { gap: 7 },
@@ -411,8 +479,8 @@ const styles = StyleSheet.create({
   metricRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 3 },
   metricLabel: { color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   metricValue: { color: INK, fontSize: 15, fontWeight: '700' },
-  goalHint: { marginTop: 3, padding: 13, borderRadius: 12, backgroundColor: '#F2F6F1', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  goalHintIcon: { color: GREEN, fontSize: 22, fontWeight: '800' },
+  goalHint: { marginTop: 3, padding: 13, borderRadius: 12, backgroundColor: '#F8ECE3', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  goalHintIcon: { color: ACCENT, fontSize: 22, fontWeight: '800' },
   goalHintTitle: { color: INK, fontWeight: '700', fontSize: 13 },
   goalHintCopy: { color: MUTED, fontSize: 11, marginTop: 3 },
   dayLabel: { color: MUTED, fontSize: 10, letterSpacing: 1.2, fontWeight: '800', marginTop: 7 },
@@ -420,7 +488,7 @@ const styles = StyleSheet.create({
   dayCircle: { width: 37, height: 37, borderRadius: 20, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' },
   dayText: { color: INK, fontSize: 12, fontWeight: '700' },
   readyBadge: { backgroundColor: PALE, borderRadius: 9, padding: 11 },
-  readyBadgeText: { color: GREEN, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.5 },
+  readyBadgeText: { color: ACCENT, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.5 },
   summary: { color: MUTED, fontSize: 12, lineHeight: 18, marginTop: -4 },
   formError: { color: '#A33D36', fontSize: 12, lineHeight: 18, marginTop: 12 },
   previewLink: { alignSelf: 'center', padding: 13 },
@@ -432,8 +500,8 @@ const styles = StyleSheet.create({
   secondaryButton: { marginTop: 17, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 11, backgroundColor: SURFACE, borderColor: LINE, borderWidth: 1 },
   secondaryButtonText: { color: INK, fontSize: 12, fontWeight: '700' },
   successCard: { borderRadius: 17, padding: 21, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, alignItems: 'center' },
-  successMark: { width: 48, height: 48, borderRadius: 25, overflow: 'hidden', textAlign: 'center', textAlignVertical: 'center', color: '#FFFFFF', backgroundColor: GREEN, fontWeight: '800', fontSize: 26, marginBottom: 13 },
+  successMark: { width: 48, height: 48, borderRadius: 25, overflow: 'hidden', textAlign: 'center', textAlignVertical: 'center', color: '#FFFFFF', backgroundColor: ACCENT, fontWeight: '800', fontSize: 26, marginBottom: 13 },
   successTitle: { color: INK, fontSize: 17, fontWeight: '800' },
-  successCopy: { color: GREEN, fontSize: 13, fontWeight: '700', marginTop: 6 },
+  successCopy: { color: ACCENT, fontSize: 13, fontWeight: '700', marginTop: 6 },
   successNote: { color: MUTED, fontSize: 11, textAlign: 'center', marginTop: 13 },
 });

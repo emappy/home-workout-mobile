@@ -1,0 +1,2728 @@
+{
+  "source": "MoveKit Exercise Database",
+  "sourceUrl": "https://github.com/movekit-dev/exercise-database",
+  "sourceCommit": "4de3e96462e41a5da88137489399bf23884d5ec6",
+  "license": "CC BY 4.0",
+  "equipment": "Bodyweight only",
+  "exercises": [
+    {
+      "id": "589",
+      "slug": "2-to-1-landing",
+      "name": "2-to-1 Landing",
+      "aliases": [
+        "Two-to-One Landing",
+        "Double-to-Single-Leg Landing",
+        "2-to-1 Jump Landing"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.6,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "413",
+      "slug": "90-90-hip-switches",
+      "name": "90/90 Hip Switches",
+      "aliases": [
+        "90/90 Hip Switch",
+        "Half-Kneeling Hip Switches",
+        "90 90 Switches"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Adductors",
+        "Core"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.6,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "2",
+      "slug": "abdominals-stretch-variation-one",
+      "name": "Abdominals Stretch Variation One",
+      "aliases": [
+        "Cobra Pose",
+        "Cobra Stretch",
+        "Rising Cobra Stretch"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "3",
+      "slug": "abdominals-stretch-variation-three",
+      "name": "Abdominals Stretch Variation Three",
+      "aliases": [
+        "Standing Oblique Stretch",
+        "Overhead Side Bend Stretch",
+        "Standing Lateral Spine Stretch"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Stretch"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.8,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "4",
+      "slug": "abdominals-stretch-variation-two",
+      "name": "Abdominals Stretch Variation Two",
+      "aliases": [
+        "Standing Overhead Abdominal Stretch"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.53,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "414",
+      "slug": "adductor-groin-stretch",
+      "name": "Adductor / Groin Stretch",
+      "aliases": [
+        "Seated Straddle Stretch",
+        "Wide-Leg Straddle Stretch",
+        "Seated Wide-Leg Groin Stretch",
+        "Seated Pancake Stretch"
+      ],
+      "primaryMuscles": [
+        "Adductors"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Stretch"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.33,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "416",
+      "slug": "archer-push-up",
+      "name": "Archer Push-Up",
+      "aliases": [
+        "Archer Push-Ups",
+        "Archer-Style Push-Up",
+        "Archer Press-Up"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 9.87,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "417",
+      "slug": "arm-circles-front-back",
+      "name": "Arm Circles (Front & Back)",
+      "aliases": [
+        "Arm Circles",
+        "Arm Rotations",
+        "Forward and Backward Arm Circles"
+      ],
+      "primaryMuscles": [
+        "Shoulders"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.87,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "212",
+      "slug": "backstroke-swim",
+      "name": "Backstroke Swim",
+      "aliases": [
+        "Backstroke",
+        "Back Crawl",
+        "Swimming Backstroke"
+      ],
+      "primaryMuscles": [
+        "Back"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Core",
+        "Glutes",
+        "Quadriceps",
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.25,
+      "met": 7,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "579",
+      "slug": "bear-crawl",
+      "name": "Bear Crawl",
+      "aliases": [
+        "Bear Crawls",
+        "Bear Walk",
+        "Bear Crawling"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Quadriceps",
+        "Glutes",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio",
+        "Core"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 10.04,
+      "met": 6.5,
+      "mechanic": "compound",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "438",
+      "slug": "bicycle-crunches",
+      "name": "Bicycle Crunches",
+      "aliases": [
+        "Bicycle Crunch",
+        "Bicycle Twisting Crunch",
+        "Elbow-to-Knee Crunch"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core",
+        "Rotation"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "228",
+      "slug": "bird-dog",
+      "name": "Bird Dog",
+      "aliases": [
+        "Bird Dogs",
+        "Quadruped Bird Dog",
+        "Bird Dog Reach and Tuck"
+      ],
+      "primaryMuscles": [
+        "Core",
+        "Lower Back"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.67,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "other",
+      "isUnilateral": true
+    },
+    {
+      "id": "45",
+      "slug": "bodyweight-alternating-lateral-lunge",
+      "name": "Bodyweight Alternating Lateral Lunge",
+      "aliases": [
+        "Bodyweight Lateral Lunge",
+        "Alternating Side Lunge",
+        "Side-to-Side Lunge"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.4,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "46",
+      "slug": "bodyweight-alternating-reverse-lunges",
+      "name": "Bodyweight Alternating Reverse Lunges",
+      "aliases": [
+        "Alternating Reverse Lunges",
+        "Backward Alternating Lunge",
+        "Alternating Step-Back Lunge"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.6,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "48",
+      "slug": "bodyweight-deadlift",
+      "name": "Bodyweight Deadlift",
+      "aliases": [
+        "Unweighted Deadlift",
+        "Air Deadlift",
+        "Deadlift Pattern Drill"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Lower Back"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 3.63,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "51",
+      "slug": "bodyweight-hip-abduction",
+      "name": "Bodyweight Hip Abduction",
+      "aliases": [
+        "Standing Hip Abduction",
+        "Side Leg Raise",
+        "Standing Leg Lift"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Hip Abduction"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.93,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "52",
+      "slug": "bodyweight-knee-push-ups",
+      "name": "Bodyweight Knee Push Ups",
+      "aliases": [
+        "Knee Push-Up",
+        "Knee Pushups",
+        "Modified Push-Up"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.27,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "53",
+      "slug": "bodyweight-reverse-lunge",
+      "name": "Bodyweight Reverse Lunge",
+      "aliases": [
+        "Bodyweight Rear Lunge",
+        "Step-Back Lunge",
+        "Single-Leg Reverse Lunge"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.53,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "54",
+      "slug": "bodyweight-russian-twist",
+      "name": "Bodyweight Russian Twist",
+      "aliases": [
+        "Seated Oblique Twist",
+        "Bodyweight Twist",
+        "No-Weight Russian Twist"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Rotation"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.87,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "55",
+      "slug": "bodyweight-spinal-jefferson-curl",
+      "name": "Bodyweight Spinal Jefferson Curl",
+      "aliases": [
+        "Bodyweight Jefferson Curl",
+        "Standing Roll-Down",
+        "Unweighted Jefferson Curl"
+      ],
+      "primaryMuscles": [
+        "Lower Back"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Stretch"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.47,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "56",
+      "slug": "bodyweight-squat",
+      "name": "Bodyweight Squat",
+      "aliases": [
+        "Air Squat",
+        "Bodyweight Squats",
+        "No-Equipment Squat"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Squat"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.8,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "440",
+      "slug": "bodyweight-squat-to-stand",
+      "name": "Bodyweight Squat to Stand",
+      "aliases": [
+        "Squat to Stand",
+        "Deep Squat to Stand",
+        "Toe Touch Squat"
+      ],
+      "primaryMuscles": [
+        "Hamstrings",
+        "Glutes",
+        "Adductors"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps",
+        "Calves",
+        "Lower Back",
+        "Core"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.87,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "441",
+      "slug": "bounds",
+      "name": "Bounds",
+      "aliases": [
+        "Bounding",
+        "Running Bounds",
+        "Alternate-Leg Bounds"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 2.93,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "229",
+      "slug": "breaststroke-swim",
+      "name": "Breaststroke Swim",
+      "aliases": [
+        "Breaststroke",
+        "Breast Stroke",
+        "Swimming Breaststroke"
+      ],
+      "primaryMuscles": [
+        "Back",
+        "Chest",
+        "Adductors"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "Shoulders",
+        "Hamstrings",
+        "Triceps",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 8.04,
+      "met": 7,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "566",
+      "slug": "broad-jump",
+      "name": "Broad Jump",
+      "aliases": [
+        "Standing Long Jump",
+        "Broad Jumps",
+        "Standing Broad Jump"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 2.93,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "59",
+      "slug": "burpee",
+      "name": "Burpee",
+      "aliases": [
+        "Burpees",
+        "No-Jump Burpee",
+        "Squat Thrust Burpee"
+      ],
+      "primaryMuscles": [
+        "Core",
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 7.07,
+      "met": 8,
+      "mechanic": "compound",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "230",
+      "slug": "butterfly-swim",
+      "name": "Butterfly Swim",
+      "aliases": [
+        "Butterfly",
+        "Butterfly Stroke",
+        "Swimming Butterfly"
+      ],
+      "primaryMuscles": [
+        "Back",
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Core",
+        "Triceps",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 5.04,
+      "met": 7,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "580",
+      "slug": "cat-camel",
+      "name": "Cat-Camel",
+      "aliases": [
+        "Cat Cow",
+        "Cat-Cow Stretch",
+        "Cat Camel Stretch"
+      ],
+      "primaryMuscles": [
+        "Lower Back",
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 10.07,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "248",
+      "slug": "cossack-squat",
+      "name": "Cossack Squat",
+      "aliases": [
+        "Cossack Squats",
+        "Bodyweight Cossack Squat",
+        "Deep Side Squat"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Adductors"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Squat",
+        "Mobility"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.87,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "567",
+      "slug": "crunches",
+      "name": "Crunches",
+      "aliases": [
+        "Crunch",
+        "Flat Floor Crunch",
+        "Regular Crunch",
+        "Abdominal Crunch",
+        "Floor Crunch"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.6,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "255",
+      "slug": "dead-bug",
+      "name": "Dead Bug",
+      "aliases": [
+        "Dead Bugs",
+        "Supine Dead Bug",
+        "Unweighted Dead Bug"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.97,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "other",
+      "isUnilateral": true
+    },
+    {
+      "id": "87",
+      "slug": "diamond-push-ups",
+      "name": "Close-Grip Push-Up",
+      "aliases": [
+        "Close-Hand Push-Up",
+        "Tricep Push-Up"
+      ],
+      "primaryMuscles": [
+        "Triceps"
+      ],
+      "secondaryMuscles": [
+        "Chest",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.13,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "605",
+      "slug": "eccentric-nordic-assisted",
+      "name": "Eccentric Nordic (Assisted)",
+      "aliases": [
+        "Assisted Eccentric Nordic Curl",
+        "Assisted Nordic Hamstring Lowering"
+      ],
+      "primaryMuscles": [
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Isolation"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 5.04,
+      "met": 4,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "144",
+      "slug": "elbow-side-plank",
+      "name": "Elbow Side Plank",
+      "aliases": [
+        "Side Plank",
+        "Forearm Side Plank",
+        "Side Bridge"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.93,
+      "met": 3.8,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": true
+    },
+    {
+      "id": "479",
+      "slug": "fire-hydrants",
+      "name": "Fire Hydrants",
+      "aliases": [
+        "Fire Hydrant",
+        "Quadruped Hip Abduction",
+        "Hip Abduction on All Fours"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "movementPattern": [
+        "Hip Abduction"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.93,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "147",
+      "slug": "forward-lunge",
+      "name": "Forward Lunge",
+      "aliases": [
+        "Front Lunge",
+        "Standard Lunge",
+        "Step-Forward Lunge"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.47,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "275",
+      "slug": "freestyle-swim",
+      "name": "Freestyle Swim",
+      "aliases": [
+        "Freestyle",
+        "Front Crawl",
+        "Crawl Stroke"
+      ],
+      "primaryMuscles": [
+        "Back",
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Triceps",
+        "Shoulders",
+        "Core",
+        "Biceps",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 5.04,
+      "met": 7,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "276",
+      "slug": "frog-pump",
+      "name": "Frog Pump",
+      "aliases": [
+        "Frog Pumps",
+        "Frog Bridge",
+        "Butterfly Glute Bridge"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.73,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "480",
+      "slug": "frog-rock-backs",
+      "name": "Frog Rock-Backs",
+      "aliases": [
+        "Frog Rock Back",
+        "Frog Rocks",
+        "Frog Stretch"
+      ],
+      "primaryMuscles": [
+        "Adductors"
+      ],
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "movementPattern": [
+        "Mobility",
+        "Stretch"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.2,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "278",
+      "slug": "front-plank",
+      "name": "Front Plank on Elbows",
+      "aliases": [
+        "Plank",
+        "Forearm Plank on Elbows",
+        "Forearm Plank",
+        "Front Elbow Plank"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Glutes",
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 4.27,
+      "met": 3.8,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "280",
+      "slug": "glute-bridge",
+      "name": "Glute Bridge",
+      "aliases": [
+        "Floor Hip Thrust",
+        "Hip Bridge",
+        "Glute Bridges"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.04,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "148",
+      "slug": "good-mornings",
+      "name": "Good Mornings",
+      "aliases": [
+        "Bodyweight Good Morning",
+        "Standing Bodyweight Good Morning",
+        "Bodyweight Good Mornings"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "Lower Back"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.8,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "482",
+      "slug": "half-kneeling-hip-flexor-rock",
+      "name": "Half-Kneeling Hip Flexor Rock",
+      "aliases": [
+        "Half-Kneeling Hip Flexor Stretch",
+        "Kneeling Hip Flexor Rock",
+        "Rocking Hip Flexor Stretch"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Core",
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Stretch",
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.27,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "149",
+      "slug": "hand-plank",
+      "name": "Hand Plank",
+      "aliases": [
+        "High Plank",
+        "Straight-Arm Plank",
+        "Plank on Hands"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Glutes"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.67,
+      "met": 3.8,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "483",
+      "slug": "heel-and-toe-walks",
+      "name": "Heel and Toe Walks",
+      "aliases": [
+        "Toe and Heel Walks",
+        "Walking on Heels and Toes",
+        "Heel Walks and Toe Walks"
+      ],
+      "primaryMuscles": [
+        "Calves",
+        "Tibialis"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 10.93,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "610",
+      "slug": "high-knees-running",
+      "name": "High-Knees Running",
+      "aliases": [
+        "High Knees Sprint in Place",
+        "Running High Knees"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Cardio",
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.13,
+      "met": 8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "485",
+      "slug": "hip-circles",
+      "name": "Hip Circles",
+      "aliases": [
+        "Standing Hip Circles",
+        "Hip Circle Warm-Up"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.67,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "486",
+      "slug": "hip-hinge-drill",
+      "name": "Hip Hinge Drill",
+      "aliases": [
+        "Standing Hip Hinge Drill",
+        "Hinge Pattern Drill"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Lower Back"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.87,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "611",
+      "slug": "hollow-body-hold",
+      "name": "Hollow Body Hold",
+      "aliases": [
+        "Hollow Hold",
+        "Gymnastics Hollow Body Hold"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Lower Back",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 16,
+      "met": 3.8,
+      "mechanic": "isolation",
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "296",
+      "slug": "jump-rope",
+      "name": "Jump Rope",
+      "aliases": [
+        "Jumping Rope",
+        "Skipping Rope",
+        "Rope Skipping"
+      ],
+      "primaryMuscles": [
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps",
+        "Shoulders",
+        "Core"
+      ],
+      "movementPattern": [
+        "Cardio",
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.67,
+      "met": 8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "153",
+      "slug": "jump-squats",
+      "name": "Jump Squats",
+      "aliases": [
+        "Jump Squat",
+        "Squat Jumps",
+        "Jumping Squats"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.13,
+      "met": 6.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "297",
+      "slug": "jumping-jack",
+      "name": "Jumping Jack",
+      "aliases": [
+        "Jumping Jacks",
+        "Star Jumps",
+        "Side Straddle Hop"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Shoulders"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Calves",
+        "Core",
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Cardio",
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.8,
+      "met": 6.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "499",
+      "slug": "lunge-sprint",
+      "name": "Lunge Sprint",
+      "aliases": [
+        "Sprinter Lunge",
+        "Sprinter Start Lunge",
+        "Sprinter Lunge with Knee Drive"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 7.2,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "205",
+      "slug": "lunge-walking",
+      "name": "Walking Lunge",
+      "aliases": [
+        "Walking Lunges",
+        "Traveling Lunge",
+        "Forward Walking Lunge"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.87,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "687",
+      "slug": "lying-straight-leg-raise",
+      "name": "Lying Leg Raise, straight legs",
+      "aliases": [
+        "Supine Straight-Leg Raise",
+        "Floor Straight-Leg Raise"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps",
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.8,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "193",
+      "slug": "mountain-climber",
+      "name": "Mountain Climber",
+      "aliases": [
+        "Mountain Climbers",
+        "Running Plank",
+        "High Plank Knee Drives"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core",
+        "Cardio"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.73,
+      "met": 8,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "326",
+      "slug": "pause-squat",
+      "name": "Pause Squat",
+      "aliases": [
+        "Paused Squat",
+        "Dead Stop Squat",
+        "Tempo Pause Squat"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Squat"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.87,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "507",
+      "slug": "pike-push-up",
+      "name": "Pike Push-Up",
+      "aliases": [
+        "Pike Push-Ups",
+        "Inverted Shoulder Press"
+      ],
+      "primaryMuscles": [
+        "Shoulders"
+      ],
+      "secondaryMuscles": [
+        "Chest",
+        "Triceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.67,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "688",
+      "slug": "pilates-mermaid",
+      "name": "Mermaid",
+      "aliases": [
+        "Pilates Side Bend Mermaid",
+        "Seated Mermaid Stretch"
+      ],
+      "primaryMuscles": [
+        "Core",
+        "Back"
+      ],
+      "secondaryMuscles": [
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Mobility",
+        "Stretch"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.73,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "573",
+      "slug": "pistol-squat",
+      "name": "Pistol Squat",
+      "aliases": [
+        "Single-Leg Squat",
+        "Full Pistol Squat",
+        "Pistols"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Adductors",
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Squat"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 3.2,
+      "met": 6.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "620",
+      "slug": "plyometric-push-up-test",
+      "name": "Plyometric Push-Up Test (hands off the floor)",
+      "aliases": [
+        "Explosive Plyo Push-Up Test",
+        "Airborne Hand-Release Plyo Push-Up"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Triceps",
+        "Shoulders",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push",
+        "Plyometric"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 6.4,
+      "met": 8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "509",
+      "slug": "pogo-hops",
+      "name": "Pogo Hops",
+      "aliases": [
+        "Pogo Jumps",
+        "Ankle Hops",
+        "Pogos"
+      ],
+      "primaryMuscles": [
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.93,
+      "met": 6.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "621",
+      "slug": "prone-press-up-spinal-extension",
+      "name": "Spinal Extension Mobility (prone press-up)",
+      "aliases": [
+        "McKenzie Prone Press-Up",
+        "Prone Lumbar Extension Press-Up"
+      ],
+      "primaryMuscles": [
+        "Lower Back"
+      ],
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.47,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "512",
+      "slug": "prone-y-t-raises",
+      "name": "Prone Y-T Raises",
+      "aliases": [
+        "Prone YT Raise",
+        "YT Raise",
+        "Scapular Y-T Raise"
+      ],
+      "primaryMuscles": [
+        "Trapezius",
+        "Shoulders"
+      ],
+      "secondaryMuscles": [
+        "Back"
+      ],
+      "movementPattern": [
+        "Isolation"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 11.2,
+      "met": 3.5,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "198",
+      "slug": "push-up",
+      "name": "Push Up",
+      "aliases": [
+        "Pushup",
+        "Press-Up",
+        "Full Push-Up"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.47,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "622",
+      "slug": "push-up-plus",
+      "name": "Push-Up Plus on the Floor: Repetitions",
+      "aliases": [
+        "Scapular Push-Up Plus",
+        "Floor Push-Up Plus"
+      ],
+      "primaryMuscles": [
+        "Chest",
+        "Shoulders"
+      ],
+      "secondaryMuscles": [
+        "Triceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 8.8,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "623",
+      "slug": "quadruped-bent-knee-hip-extension",
+      "name": "Quadruped Bent-Knee Hip Extension",
+      "aliases": [
+        "Donkey Kick",
+        "Quadruped Glute Kickback"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Core",
+        "Lower Back"
+      ],
+      "movementPattern": [
+        "Isolation"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.17,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "514",
+      "slug": "quadruped-thoracic-rotation",
+      "name": "Quadruped Thoracic Rotation",
+      "aliases": [
+        "Quadruped Hand-to-Head Rotation",
+        "Quadruped Rotation",
+        "Quadruped T-Spine Rotation"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Back"
+      ],
+      "movementPattern": [
+        "Rotation",
+        "Mobility"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.87,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "515",
+      "slug": "reverse-crunch",
+      "name": "Reverse Crunch",
+      "aliases": [
+        "Reverse Crunches",
+        "Reverse Ab Curl",
+        "Hip Curl"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 7.47,
+      "met": 3.5,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "517",
+      "slug": "rkc-plank",
+      "name": "RKC Plank",
+      "aliases": [
+        "Hardstyle Plank",
+        "Max Tension Plank",
+        "High-Tension Plank"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 4.8,
+      "met": 3.8,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "339",
+      "slug": "romanian-deadlift-hamstring-sweeps",
+      "name": "Romanian Deadlift Hamstring Sweeps",
+      "aliases": [
+        "RDL Hamstring Sweeps",
+        "Hamstring Sweep",
+        "Standing Hamstring Sweep"
+      ],
+      "primaryMuscles": [
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Calves",
+        "Core",
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Mobility",
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.53,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": false
+    },
+    {
+      "id": "343",
+      "slug": "running-cooldown",
+      "name": "Running Cooldown",
+      "aliases": [
+        "Cooldown Jog",
+        "Post-Run Cooldown",
+        "Recovery Jog"
+      ],
+      "primaryMuscles": [
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps",
+        "Hamstrings",
+        "Glutes"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 4.6,
+      "met": 4.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "344",
+      "slug": "running-intervals",
+      "name": "Running Intervals",
+      "aliases": [
+        "Interval Running",
+        "Running Speed Intervals",
+        "Running Interval Training"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 5.87,
+      "met": 6.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "689",
+      "slug": "seated-hip-rotation-range-test",
+      "name": "Seated Hip Rotation (internal/external rotation range)",
+      "aliases": [
+        "Seated Hip Windshield Wipers",
+        "Supported 90/90 Hip Rotation Screen"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.93,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "349",
+      "slug": "shadow-boxing",
+      "name": "Shadow Boxing",
+      "aliases": [
+        "Shadowboxing",
+        "Air Boxing",
+        "Boxing Combos"
+      ],
+      "primaryMuscles": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "Chest",
+        "Biceps",
+        "Forearms",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.47,
+      "met": 6.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "533",
+      "slug": "single-leg-balance",
+      "name": "Single-Leg Balance (Ankle Proprioception)",
+      "aliases": [
+        "Single-Leg Balance",
+        "Single-Leg Stance",
+        "One-Leg Balance Hold"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Calves",
+        "Core",
+        "Hamstrings",
+        "Adductors",
+        "Tibialis"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8.53,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": true
+    },
+    {
+      "id": "534",
+      "slug": "single-leg-balance-reach",
+      "name": "Single-Leg Balance Reach",
+      "aliases": [
+        "Lateral and Crossover Balance Reach",
+        "Single-Leg Reach",
+        "Single-Leg Balance and Reach"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Core",
+        "Calves",
+        "Hamstrings",
+        "Tibialis"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.87,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": true
+    },
+    {
+      "id": "535",
+      "slug": "single-leg-bound",
+      "name": "Single-Leg Bound",
+      "aliases": [
+        "Single-Leg Bounding",
+        "Repeated Single-Leg Bound",
+        "Same-Leg Bound"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 5.87,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "358",
+      "slug": "single-leg-glute-bridge",
+      "name": "Single Leg Glute Bridge",
+      "aliases": [
+        "One-Leg Glute Bridge",
+        "Unilateral Glute Bridge",
+        "Single-Leg Hip Bridge"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 4.27,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": true
+    },
+    {
+      "id": "359",
+      "slug": "single-leg-hip-thrust",
+      "name": "Single-Leg Hip Thrust",
+      "aliases": [
+        "Single-Leg Hip Thrusts",
+        "One-Leg Hip Thrust",
+        "Unilateral Hip Thrust"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Quadriceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.04,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": true
+    },
+    {
+      "id": "536",
+      "slug": "single-leg-hop",
+      "name": "Single-Leg Hop",
+      "aliases": [
+        "Single-Leg Hops",
+        "One-Leg Hop",
+        "Same-Foot Hop"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 7.2,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "199",
+      "slug": "single-legged-romanian-deadlifts",
+      "name": "Single Legged Romanian Deadlifts",
+      "aliases": [
+        "Bodyweight Single-Leg Romanian Deadlift",
+        "Bodyweight Single-Leg RDL",
+        "Unloaded Single-Leg RDL"
+      ],
+      "primaryMuscles": [
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "movementPattern": [
+        "Hinge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.27,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "hinge",
+      "isUnilateral": true
+    },
+    {
+      "id": "576",
+      "slug": "sit-up",
+      "name": "Sit-Up",
+      "aliases": [
+        "Situp",
+        "Floor Sit-Up"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.87,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "537",
+      "slug": "skater-bound",
+      "name": "Skater Bound",
+      "aliases": [
+        "Skater Hops",
+        "Skater Jumps",
+        "Lateral Bound"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Calves",
+        "Core",
+        "Tibialis"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.87,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "541",
+      "slug": "snap-down-landing",
+      "name": "Snap-Down Landing",
+      "aliases": [
+        "Snap Down",
+        "Snapdown",
+        "Reactive Snap-Down"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 8,
+      "met": 6.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "542",
+      "slug": "spiderman-stretch",
+      "name": "Spiderman Stretch",
+      "aliases": [
+        "Spider-Man Stretch",
+        "Spiderman Lunge",
+        "Lunge Hip Opener Stretch"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [],
+      "movementPattern": [
+        "Stretch",
+        "Lunge"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.93,
+      "met": 2.3,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": false
+    },
+    {
+      "id": "379",
+      "slug": "split-squat-isometric-hold",
+      "name": "Split Squat Isometric Hold",
+      "aliases": [
+        "Isometric Split Squat",
+        "Split Squat Hold",
+        "Static Lunge Hold"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Lunge"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 6.67,
+      "met": 3,
+      "mechanic": "compound",
+      "forceType": "static",
+      "isUnilateral": true
+    },
+    {
+      "id": "543",
+      "slug": "squat-thrusts",
+      "name": "Squat Thrusts",
+      "aliases": [
+        "Squat Thrust",
+        "Plank Squat Thrust",
+        "Four-Count Squat Thrust"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Core",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 6.93,
+      "met": 6.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "628",
+      "slug": "squat-to-calf-raise",
+      "name": "Squat to Calf Raise",
+      "aliases": [
+        "Bodyweight Squat to Calf Raise",
+        "Squat into Heel Raise"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Squat"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.73,
+      "met": 5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "204",
+      "slug": "supermans",
+      "name": "Supermans",
+      "aliases": [
+        "Superman",
+        "Superman Raise",
+        "Superman Extension"
+      ],
+      "primaryMuscles": [
+        "Lower Back"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.67,
+      "met": 3,
+      "mechanic": "isolation",
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "694",
+      "slug": "supine-overhead-shoulder-flexion-test",
+      "name": "Supine Shoulder Flexion (arms overhead to the floor)",
+      "aliases": [
+        "Supine Overhead Reach Test",
+        "Lying Bilateral Shoulder Flexion Drill"
+      ],
+      "primaryMuscles": [
+        "Back"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Core"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.3,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "386",
+      "slug": "swim-kick-drill",
+      "name": "Swim Kick Drill",
+      "aliases": [
+        "Flutter Kick Drill",
+        "Freestyle Kick Drill",
+        "Freestyle Flutter Kick Drill"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "Calves",
+        "Back",
+        "Shoulders"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 3.67,
+      "met": 7,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "387",
+      "slug": "swim-pull-drill",
+      "name": "Swim Pull Drill",
+      "aliases": [
+        "Freestyle Pull Drill",
+        "Pull Buoy Drill",
+        "Catch Drill"
+      ],
+      "primaryMuscles": [
+        "Back",
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps",
+        "Core",
+        "Biceps",
+        "Trapezius"
+      ],
+      "movementPattern": [
+        "Cardio",
+        "Pull"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 5.04,
+      "met": 7,
+      "mechanic": "compound",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "388",
+      "slug": "swim-sprint-intervals",
+      "name": "Swim Sprint Intervals",
+      "aliases": [
+        "Freestyle Sprint Intervals",
+        "Swim Sprints",
+        "Sprint Swim Intervals"
+      ],
+      "primaryMuscles": [
+        "Back",
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps",
+        "Core",
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "advanced",
+      "durationSeconds": 10.04,
+      "met": 8,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "394",
+      "slug": "trail-run",
+      "name": "Running",
+      "aliases": [
+        "Level Running",
+        "Level-Surface Run",
+        "Steady Run"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Calves"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Core"
+      ],
+      "movementPattern": [
+        "Cardio"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 9.33,
+      "met": 6.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "557",
+      "slug": "tuck-jump",
+      "name": "Tuck Jumps",
+      "aliases": [
+        "Tuck Jump",
+        "Knee Tuck Jump",
+        "Double-Leg Tuck Jump"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 7.47,
+      "met": 7.5,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "399",
+      "slug": "v-up",
+      "name": "V-Up",
+      "aliases": [
+        "V-Ups",
+        "Jackknife Sit-Up",
+        "Bent-Knee V-Up"
+      ],
+      "primaryMuscles": [
+        "Core"
+      ],
+      "secondaryMuscles": [
+        "Quadriceps"
+      ],
+      "movementPattern": [
+        "Core"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 8.27,
+      "met": 3.5,
+      "mechanic": "isolation",
+      "forceType": "pull",
+      "isUnilateral": false
+    },
+    {
+      "id": "697",
+      "slug": "vertical-jump",
+      "name": "Vertical Jump",
+      "aliases": [
+        "Standing Vertical Leap",
+        "Countermovement Vertical Jump"
+      ],
+      "primaryMuscles": [
+        "Quadriceps",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "secondaryMuscles": [
+        "Calves",
+        "Core"
+      ],
+      "movementPattern": [
+        "Plyometric"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.6,
+      "met": 6.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "559",
+      "slug": "walking-knee-hugs",
+      "name": "Walking Knee Hugs",
+      "aliases": [
+        "Knee Hugs",
+        "Walking Knee Pulls",
+        "Knee-to-Chest Walk"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Calves"
+      ],
+      "movementPattern": [
+        "Mobility"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.2,
+      "met": 2.5,
+      "mechanic": null,
+      "forceType": "other",
+      "isUnilateral": false
+    },
+    {
+      "id": "560",
+      "slug": "walking-lunge-with-twist",
+      "name": "Walking Lunge with Twist",
+      "aliases": [
+        "Walking Lunge Twist",
+        "Twisting Walking Lunge",
+        "Rotational Walking Lunge"
+      ],
+      "primaryMuscles": [
+        "Quadriceps"
+      ],
+      "secondaryMuscles": [
+        "Glutes",
+        "Core",
+        "Hamstrings"
+      ],
+      "movementPattern": [
+        "Lunge",
+        "Rotation"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 4.27,
+      "met": 5.8,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": true
+    },
+    {
+      "id": "563",
+      "slug": "wide-push-up",
+      "name": "Push-Up Wide",
+      "aliases": [
+        "Wide-Hand Push-Up",
+        "Hands-Wide Push-Up"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 5.33,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "564",
+      "slug": "wide-push-ups",
+      "name": "Wide Push-Ups",
+      "aliases": [
+        "Extra-Wide Push-Up",
+        "Super Wide Push-Up",
+        "Wide-Grip Push-Ups"
+      ],
+      "primaryMuscles": [
+        "Chest"
+      ],
+      "secondaryMuscles": [
+        "Shoulders",
+        "Triceps",
+        "Core"
+      ],
+      "movementPattern": [
+        "Push"
+      ],
+      "difficulty": "beginner",
+      "durationSeconds": 7.73,
+      "met": 4.2,
+      "mechanic": "compound",
+      "forceType": "push",
+      "isUnilateral": false
+    },
+    {
+      "id": "565",
+      "slug": "worlds-greatest-stretch",
+      "name": "Worlds Greatest Stretch",
+      "aliases": [
+        "Lunge Thoracic Rotation Stretch",
+        "WGS"
+      ],
+      "primaryMuscles": [
+        "Glutes"
+      ],
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Chest",
+        "Shoulders",
+        "Quadriceps",
+        "Adductors"
+      ],
+      "movementPattern": [
+        "Mobility",
+        "Stretch"
+      ],
+      "difficulty": "intermediate",
+      "durationSeconds": 9.87,
+      "met": 2.3,
+      "mechanic": null,
+      "forceType": "static",
+      "isUnilateral": false
+    }
+  ]
+}
