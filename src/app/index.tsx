@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AccountAccess from '../components/account-access';
+import GoogleSignInButton from '../components/google-sign-in-button';
 import MainApp from '../components/main-app';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Answers } from '../types/profile';
@@ -101,6 +102,7 @@ function Field({
 
 export default function IndexScreen() {
   const [profile, setProfile] = useState<Answers | null>(null);
+  const [startOnPremium, setStartOnPremium] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let active = true;
@@ -109,8 +111,9 @@ export default function IndexScreen() {
     }).catch(() => {}).finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, []);
-  const completeOnboarding = (answers: Answers) => {
+  const completeOnboarding = (answers: Answers, showPremium = false) => {
     const savedProfile = { ...answers };
+    setStartOnPremium(showPremium);
     setProfile(savedProfile);
     AsyncStorage.setItem('home-workout-profile', JSON.stringify(savedProfile)).catch(() => {});
   };
@@ -124,10 +127,10 @@ export default function IndexScreen() {
     AsyncStorage.multiRemove(['home-workout-profile', 'home-workout-state']).catch(() => {});
   };
   if (!ready) return <SafeAreaView style={styles.safeArea}><View style={styles.loading}><ActivityIndicator color={ACCENT} /><Text style={styles.subtitle}>Loading your training plan…</Text></View></SafeAreaView>;
-  return profile ? <MainApp profile={profile} onResetProfile={resetProfile} onProfileUpdate={updateProfile} /> : <OnboardingFlow onComplete={completeOnboarding} />;
+  return profile ? <MainApp profile={profile} onResetProfile={resetProfile} onProfileUpdate={updateProfile} startOnPremium={startOnPremium} /> : <OnboardingFlow onComplete={completeOnboarding} />;
 }
 
-function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void }) {
+function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPremium?: boolean) => void }) {
   const [step, setStep] = useState(1);
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [name, setName] = useState('');
@@ -139,6 +142,36 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
   const [profileSyncWarning, setProfileSyncWarning] = useState('');
   const [signInOpen, setSignInOpen] = useState(false);
   const [formError, setFormError] = useState('');
+
+  const saveWithGoogle = async (user: import('@supabase/supabase-js').User) => {
+    if (!supabase) throw new Error('Account setup is unavailable until Supabase is configured.');
+    const displayName = String(user.user_metadata.full_name ?? user.user_metadata.name ?? name.trim() ?? '');
+    const savedAnswers = { ...answers, accountName: displayName || 'Home Workout member', email: user.email ?? '' };
+    const heightCm = Number(answers.height);
+    const currentWeightKg = Number(answers.weight);
+    const targetWeightKg = Number(answers.targetWeight);
+    const birthYear = Number(answers.birthYear);
+    const workoutsPerWeek = Number(answers.frequency.match(/\d+/)?.[0] ?? 0);
+    const { error } = await supabase.from('profiles').upsert({
+      id: user.id,
+      display_name: savedAnswers.accountName,
+      gender: answers.gender,
+      birth_year: birthYear,
+      height_cm: heightCm,
+      current_weight_kg: currentWeightKg,
+      target_weight_kg: targetWeightKg,
+      fitness_goal: answers.goal,
+      fitness_level: answers.level,
+      workouts_per_week: workoutsPerWeek,
+    }, { onConflict: 'id' });
+    if (error) throw error;
+    await AsyncStorage.setItem('home-workout-profile', JSON.stringify(savedAnswers));
+    setName(savedAnswers.accountName ?? '');
+    setEmail(savedAnswers.email ?? '');
+    setAnswers(savedAnswers);
+    setConfirmationRequired(false);
+    setComplete(true);
+  };
 
   const update = (key: keyof Answers, value: string) =>
     setAnswers((current) => ({ ...current, [key]: value }));
@@ -268,7 +301,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
   }
 
   const title = complete
-    ? 'You’re ready to begin'
+    ? 'Make more of your plan'
     : step === TOTAL_STEPS + 1
         ? 'Create your account'
         : [
@@ -282,10 +315,10 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
 
   const subtitle = complete
     ? confirmationRequired
-      ? 'Check your email to confirm your account. Your workout profile is saved on this device for now.'
+      ? 'Your profile is saved on this device. Confirm your email to turn on account sync. You can still start free today.'
       : profileSyncWarning
-        ? profileSyncWarning
-        : 'Your profile is saved. Your 30-day Full Body Reset starts here.'
+        ? `${profileSyncWarning} You can still continue with the free plan.`
+        : 'Your 30-day Full Body Reset is ready. You can start free or explore Home Workout Pro.'
     : step === TOTAL_STEPS + 1
         ? 'Save your profile details and get ready for your 30-day Full Body Reset challenge.'
         : [
@@ -310,7 +343,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           )}
           <Text style={styles.brand}>HOME<Text style={styles.brandAccent}>WORKOUT</Text></Text>
           <Text style={styles.stepLabel}>
-            {complete ? 'DONE' : step === TOTAL_STEPS + 1 ? 'FINAL' : `${step} / ${TOTAL_STEPS}`}
+              {complete ? 'YOUR PLANS' : step === TOTAL_STEPS + 1 ? 'FINAL' : `${step} / ${TOTAL_STEPS}`}
           </Text>
         </View>
 
@@ -326,18 +359,25 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           showsVerticalScrollIndicator={false}>
           <View style={styles.headingBlock}>
             <Text style={styles.eyebrow}>
-              {complete ? 'PROFILE SAVED' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
+              {complete ? 'YOUR 30-DAY RESET IS READY' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
             </Text>
             <Text style={styles.heading}>{title}</Text>
             <Text style={styles.subtitle}>{subtitle}</Text>
           </View>
 
           {complete ? (
-            <View style={styles.successCard}>
-              <Text style={styles.successMark}>✓</Text>
-              <Text style={styles.successTitle}>Full Body Reset</Text>
-              <Text style={styles.successCopy}>30 days · 5 workouts per week</Text>
-              <Text style={styles.successNote}>{confirmationRequired ? 'Confirm your email to enable cloud backup.' : profileSyncWarning ? 'Your answers are saved on this device.' : 'Your answers are saved to your account.'}</Text>
+            <View style={styles.offerCard}>
+              <View style={styles.proBadge}><Text style={styles.proBadgeText}>HOME WORKOUT PRO</Text></View>
+              <Text style={styles.offerTitle}>Go further with Pro</Text>
+              <Text style={styles.offerIntro}>Unlock five extra 30-day challenges, all equipment-free:</Text>
+              {[
+                'Abs & Core Sculpt',
+                'Weight Loss Burn',
+                'Build Muscle',
+                'Upper Body Strength',
+                'Lower Body Power',
+              ].map((benefit) => <View key={benefit} style={styles.benefitRow}><Text style={styles.benefitCheck}>✓</Text><Text style={styles.benefitText}>{benefit}</Text></View>)}
+              <Text style={styles.offerNote}>Monthly, yearly, and lifetime options in ETB. Payments are coming soon; no charge will be made in this version.</Text>
             </View>
           ) : step === 1 ? (
             <View style={styles.options}>
@@ -395,6 +435,8 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
             </View>
           ) : (
             <View style={styles.options}>
+              <GoogleSignInButton onSignedIn={saveWithGoogle} />
+              <View style={styles.separator}><View style={styles.separatorLine} /><Text style={styles.separatorText}>OR CREATE WITH EMAIL</Text><View style={styles.separatorLine} /></View>
               <View style={styles.formCard}>
                 <View style={styles.readyBadge}><Text style={styles.readyBadgeText}>✓  6 PROFILE PREFERENCES READY TO SAVE</Text></View>
                 <Text style={styles.summary}>{answers.goal} · {answers.weight} kg → {answers.targetWeight} kg · {answers.level} · {answers.frequency}</Text>
@@ -427,10 +469,15 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers) => void
           ) : null}
 
           {complete ? (
-            <Pressable accessibilityRole="button" onPress={() => onComplete({ ...answers, accountName: name.trim(), email: email.trim() })} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>Continue to training</Text>
+            <>
+            <Pressable accessibilityRole="button" onPress={() => onComplete({ ...answers, accountName: name.trim(), email: email.trim() }, true)} style={styles.primaryButton}>
+              <Text style={styles.primaryButtonText}>Explore Pro plans</Text>
               <Text style={styles.primaryArrow}>→</Text>
             </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => onComplete({ ...answers, accountName: name.trim(), email: email.trim() })} style={styles.skipButton}>
+              <Text style={styles.skipButtonText}>Skip and continue with free</Text>
+            </Pressable>
+            </>
           ) : null}
           <View style={{ height: 22 }} />
         </ScrollView>
@@ -504,4 +551,18 @@ const styles = StyleSheet.create({
   successTitle: { color: INK, fontSize: 17, fontWeight: '800' },
   successCopy: { color: ACCENT, fontSize: 13, fontWeight: '700', marginTop: 6 },
   successNote: { color: MUTED, fontSize: 11, textAlign: 'center', marginTop: 13 },
+  separator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
+  separatorLine: { flex: 1, height: 1, backgroundColor: LINE },
+  separatorText: { color: MUTED, fontSize: 9, fontWeight: '800', letterSpacing: 0.7 },
+  offerCard: { borderRadius: 21, padding: 20, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE },
+  proBadge: { alignSelf: 'flex-start', borderRadius: 8, backgroundColor: PALE, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 13 },
+  proBadgeText: { color: ACCENT, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  offerTitle: { color: INK, fontSize: 21, fontWeight: '900', letterSpacing: -0.5 },
+  offerIntro: { color: MUTED, fontSize: 13, lineHeight: 19, marginTop: 7, marginBottom: 8 },
+  benefitRow: { minHeight: 35, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  benefitCheck: { color: ACCENT, fontSize: 14, fontWeight: '900' },
+  benefitText: { color: INK, fontSize: 13, fontWeight: '700' },
+  offerNote: { color: MUTED, fontSize: 11, lineHeight: 16, marginTop: 13, paddingTop: 12, borderTopWidth: 1, borderTopColor: LINE },
+  skipButton: { minHeight: 48, borderRadius: 15, marginTop: 8, alignItems: 'center', justifyContent: 'center' },
+  skipButtonText: { color: MUTED, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
 });

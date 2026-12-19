@@ -27,6 +27,8 @@ Home Workout is an Android-first fitness app built with Expo, React Native, and 
 
    Press `r` in the Expo terminal to reload after changes. Use `npx expo start --android` when an Android emulator is available.
 
+4. To enable Google sign-in, create OAuth credentials in Google Cloud and enable the Google provider in Supabase Authentication. Set the Supabase provider's client ID and secret there, set Google's authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback`, and add the app callback URL to Supabase's allowed redirect URLs. The installed app uses `homeworkout://auth/callback`; Expo Go uses the development URL produced by `Linking.createURL('auth/callback')`.
+
 ## Checks
 
 ```bash

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import GoogleSignInButton from './google-sign-in-button';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Answers } from '../types/profile';
 
@@ -92,11 +94,66 @@ export default function AccountAccess({
     }
   };
 
+  const signInWithGoogle = async (user: User) => {
+    if (!supabase) return;
+    if (profile.email && profile.email.toLowerCase() !== (user.email ?? '').toLowerCase()) {
+      await supabase.auth.signOut();
+      throw new Error('This device has a workout profile for a different email. Continue with that Google account.');
+    }
+
+    const { data: savedProfile, error: readError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (readError) throw readError;
+
+    let nextProfile: Answers;
+    if (savedProfile) {
+      nextProfile = {
+        gender: savedProfile.gender ?? profile.gender,
+        goal: savedProfile.fitness_goal ?? profile.goal,
+        height: savedProfile.height_cm == null ? profile.height : String(savedProfile.height_cm),
+        weight: savedProfile.current_weight_kg == null ? profile.weight : String(savedProfile.current_weight_kg),
+        birthYear: savedProfile.birth_year == null ? profile.birthYear : String(savedProfile.birth_year),
+        targetWeight: savedProfile.target_weight_kg == null ? profile.targetWeight : String(savedProfile.target_weight_kg),
+        level: savedProfile.fitness_level ?? profile.level,
+        frequency: savedProfile.workouts_per_week == null ? profile.frequency : `${savedProfile.workouts_per_week} days a week`,
+        accountName: savedProfile.display_name ?? String(user.user_metadata.full_name ?? user.user_metadata.name ?? profile.accountName ?? ''),
+        email: user.email ?? profile.email,
+      };
+    } else {
+      if (!createProfileIfMissing) {
+        throw new Error('No saved profile was found for this Google account. Use the account you used during onboarding.');
+      }
+      const displayName = String(user.user_metadata.full_name ?? user.user_metadata.name ?? profile.accountName ?? '');
+      const { error: writeError } = await supabase.from('profiles').upsert({
+        id: user.id,
+        display_name: displayName || null,
+        gender: profile.gender || null,
+        birth_year: Number(profile.birthYear) || null,
+        height_cm: Number(profile.height) || null,
+        current_weight_kg: Number(profile.weight) || null,
+        target_weight_kg: Number(profile.targetWeight) || null,
+        fitness_goal: profile.goal || null,
+        fitness_level: profile.level || null,
+        workouts_per_week: Number(profile.frequency.match(/\d+/)?.[0] ?? 0),
+      }, { onConflict: 'id' });
+      if (writeError) throw writeError;
+      nextProfile = { ...profile, accountName: displayName, email: user.email ?? profile.email };
+    }
+
+    onProfileChange(nextProfile);
+    onDone(user.email ?? null, nextProfile);
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.eyebrow}>ACCOUNT BACKUP</Text>
       <Text style={styles.title}>Sign in to sync</Text>
       <Text style={styles.copy}>Use the email and password you chose during setup. Your workout profile and progress can then follow your account.</Text>
+      <GoogleSignInButton onSignedIn={signInWithGoogle} />
+      <View style={styles.separator}><View style={styles.separatorLine} /><Text style={styles.separatorText}>OR SIGN IN WITH EMAIL</Text><View style={styles.separatorLine} /></View>
       <Text style={styles.label}>Email address</Text>
       <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor="#9B938B" style={styles.input} value={email} />
       <Text style={styles.label}>Password</Text>
@@ -117,6 +174,9 @@ const styles = StyleSheet.create({
   label: { color: C.ink, fontSize: 12, fontWeight: '700', marginTop: 11, marginBottom: 7 },
   input: { height: 50, borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, color: C.ink, backgroundColor: '#FFFCF8', fontSize: 14 },
   error: { color: '#A33D36', fontSize: 12, lineHeight: 18, marginTop: 12 },
+  separator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 7 },
+  separatorLine: { flex: 1, height: 1, backgroundColor: C.line },
+  separatorText: { color: C.muted, fontSize: 9, fontWeight: '800', letterSpacing: 0.7 },
   button: { minHeight: 54, borderRadius: 16, backgroundColor: '#F08A72', alignItems: 'center', justifyContent: 'center', marginTop: 19 },
   buttonBusy: { opacity: 0.7 },
   buttonText: { color: C.ink, fontSize: 14, fontWeight: '800' },

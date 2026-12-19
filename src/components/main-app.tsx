@@ -66,8 +66,8 @@ function SectionTitle({ title, action, onAction }: { title: string; action?: str
 function Row({ label, value, onPress, premium = false }: { label: string; value?: string; onPress?: () => void; premium?: boolean }) { return <Pressable disabled={!onPress} onPress={onPress} style={s.row}><Text style={s.rowLabel}>{label}</Text><View style={s.rowEnd}>{premium ? <Text style={s.proPill}>PRO</Text> : null}{value ? <Text style={s.rowValue}>{value}</Text> : null}{onPress ? <Text style={s.chevron}>›</Text> : null}</View></Pressable>; }
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (next: boolean) => void }) { return <View style={s.row}><Text style={s.rowLabel}>{label}</Text><Switch value={value} onValueChange={onChange} trackColor={{ false: '#E6DDD3', true: '#DFA18E' }} thumbColor={value ? C.accent : '#FFFFFF'} /></View>; }
 
-export default function MainApp({ profile, onResetProfile, onProfileUpdate }: { profile: Answers; onResetProfile: () => void; onProfileUpdate: (profile: Answers) => void }) {
-  const [screen, setScreen] = useState<Screen>('training');
+export default function MainApp({ profile, onResetProfile, onProfileUpdate, startOnPremium = false }: { profile: Answers; onResetProfile: () => void; onProfileUpdate: (profile: Answers) => void; startOnPremium?: boolean }) {
+  const [screen, setScreen] = useState<Screen>(startOnPremium ? 'premium' : 'training');
   const [history, setHistory] = useState<Screen[]>([]);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authUserId, setAuthUserId] = useState<string | null>(null);
