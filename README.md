@@ -29,6 +29,30 @@ Home Workout is an Android-first fitness app built with Expo, React Native, and 
 
 4. To enable Google sign-in, create OAuth credentials in Google Cloud and enable the Google provider in Supabase Authentication. Set the Supabase provider's client ID and secret there, set Google's authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback`, and add the app callback URL to Supabase's allowed redirect URLs. The installed app uses `homeworkout://auth/callback`; Expo Go uses the development URL produced by `Linking.createURL('auth/callback')`.
 
+## Android development build for Google sign-in
+
+Expo Go is suitable for normal UI iteration, but OAuth needs a development build so Android can register the app's `homeworkout://` callback scheme. The project includes an EAS `development` profile and `expo-dev-client`.
+
+1. Sign in to Expo EAS:
+
+   ```bash
+   npx eas-cli@latest login
+   ```
+
+2. Build an installable Android development APK:
+
+   ```bash
+   npx eas-cli@latest build --platform android --profile development
+   ```
+
+3. Install the APK from the EAS build page on the Android phone, then start Metro for the development client:
+
+   ```bash
+   npx expo start --dev-client
+   ```
+
+Use Expo Go for regular UI work. Use the installed development build when testing Google sign-in.
+
 ## Checks
 
 ```bash
@@ -43,7 +67,7 @@ The local exercise database and the generated 30-day programs are included in `s
 npm run programs:generate
 ```
 
-Supabase migrations are in `supabase/migrations`. The app reads user-owned data under Row Level Security. Premium entitlements are read from verified subscription or paid package records; the mobile client cannot create billing records.
+Supabase configuration and migrations are maintained in the [home-workout-supabase repository](https://github.com/emappy/home-workout-supabase). The app reads user-owned data under Row Level Security. Premium entitlements are read from verified subscription or paid package records; the mobile client cannot create billing records.
 
 ## Current release boundary
 
