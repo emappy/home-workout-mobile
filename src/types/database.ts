@@ -674,6 +674,7 @@ export type Database = {
     }
     Functions: {
       can_access_program: { Args: { p_program_id: string }; Returns: boolean }
+      record_app_activity: { Args: Record<string, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
