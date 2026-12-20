@@ -69,6 +69,8 @@ npm run programs:generate
 
 Supabase configuration and migrations are maintained in the [home-workout-supabase repository](https://github.com/emappy/home-workout-supabase). The app reads user-owned data under Row Level Security. Premium entitlements are read from verified subscription or paid package records; the mobile client cannot create billing records.
 
+Signed-in users' app activity is recorded at most once per UTC day through the authenticated `record_app_activity` database function. The Android client stores only the last successfully synced day per account and retries on a later foreground event if the device was offline. This powers the admin dashboard's “used the app in the last 30 days” metric; it does not record a detailed screen or event history. Activity sync requires the matching Supabase migration to be deployed.
+
 ## Current release boundary
 
 - The free challenge and workout tracking work without a payment provider.

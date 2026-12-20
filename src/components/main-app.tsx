@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AccountAccess from './account-access';
 import ExerciseDemo from './exercise-demo';
@@ -135,6 +135,38 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !authUserId) return;
+    const client = supabase;
+    const userId = authUserId;
+    let active = true;
+    let requestInFlight = false;
+    const syncActivity = async () => {
+      if (!active || requestInFlight) return;
+      const day = new Date().toISOString().slice(0, 10);
+      const storageKey = `home-workout-activity:${userId}`;
+      requestInFlight = true;
+      try {
+        if (await AsyncStorage.getItem(storageKey) === day) return;
+        const { error } = await client.rpc('record_app_activity');
+        if (!error && active) await AsyncStorage.setItem(storageKey, day);
+      } catch {
+        // Activity analytics are best-effort; workouts remain usable offline.
+      } finally {
+        requestInFlight = false;
+      }
+    };
+
+    if (AppState.currentState === 'active') void syncActivity();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncActivity();
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [authUserId]);
 
   useEffect(() => {
     if (!storageReady) return;
