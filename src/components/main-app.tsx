@@ -3,14 +3,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AccountAccess from './account-access';
+import ChallengeCatalogScreen from './challenge-catalog-screen';
+import ChallengeDayView from './challenge-day-view';
 import ExerciseDemo from './exercise-demo';
+import TodayScreen from './today-screen';
+import { AppIcon } from './ui/app-icon';
+import { AppColors } from '../constants/design-system';
 import { supabase } from '../lib/supabase';
 import { requestWorkoutReminderPermission, syncWorkoutReminders } from '../lib/workout-reminders';
 import exerciseCatalog from '../data/exercises-bodyweight.json';
 import programCatalog from '../data/program-catalog.json';
 import type { Answers } from '../types/profile';
 
-type Screen = 'training' | 'challenges' | 'challenge' | 'workout' | 'rest' | 'exit' | 'complete' | 'reports' | 'settings' | 'profile' | 'workoutSettings' | 'language' | 'reminder' | 'subscription' | 'customWorkout' | 'premium' | 'checkout' | 'account';
+type Screen = 'training' | 'challenges' | 'challenge' | 'challengeDay' | 'workout' | 'rest' | 'exit' | 'complete' | 'reports' | 'settings' | 'profile' | 'workoutSettings' | 'language' | 'reminder' | 'subscription' | 'customWorkout' | 'premium' | 'checkout' | 'account';
 type Plan = 'Monthly' | 'Yearly' | 'Lifetime';
 type ProgramPlanExercise = { exerciseSlug: string; sortOrder: number; sets: number; repetitions: number | null; durationSeconds: number | null; restSeconds: number; coachingNote: string };
 type ProgramPlanDay = { dayNumber: number; title: string; phaseTitle: string; isRestDay: boolean; exercises: ProgramPlanExercise[] };
@@ -18,7 +23,7 @@ type RemotePlanDay = ProgramPlanDay & { programSlug: string; id: string };
 type WorkoutExercise = [string, string, string, string, string?];
 type WorkoutHistoryItem = { id: string; completedAt: string; durationSeconds: number; exerciseCount: number; program: string; day: number };
 
-const C = { ink: '#292B2D', muted: '#77746F', accent: '#B94F3C', pale: '#FCE8E1', line: '#EAE3DA', white: '#FFFFFF', bg: '#F7F3EC', gold: '#C17B37', red: '#B54735', coral: '#F08A72', dark: '#292B2D' };
+const C = { ink: AppColors.ink, muted: AppColors.muted, accent: AppColors.accent, pale: AppColors.accentSoft, line: AppColors.line, white: AppColors.white, bg: AppColors.background, gold: AppColors.gold, red: AppColors.danger, coral: AppColors.accentBright, dark: AppColors.darkSurface };
 const programs = programCatalog.programs.filter((item) => item.accessTier === 'premium').map((item) => item.title);
 const bodyweightExercises = exerciseCatalog.exercises;
 const days = Array.from({ length: 30 }, (_, index) => index + 1);
@@ -77,6 +82,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
   const [workoutHistory, setWorkoutHistory] = useState<WorkoutHistoryItem[]>([]);
   const workoutStartedAt = useRef<number | null>(null);
   const workoutRunId = useRef(0);
+  const timedExerciseCompletionRef = useRef<string | null>(null);
   const localSavedRunId = useRef<number | null>(null);
   const syncedWorkoutRunId = useRef<number | null>(null);
   const [program, setProgram] = useState('Full Body Reset');
@@ -566,7 +572,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
   const weekMaxMinutes = Math.max(1, ...weekActivity.map((item) => item.minutes));
   const isMainTab = ['training', 'reports', 'settings'].includes(screen);
   const isWorkoutScreen = ['workout', 'rest', 'exit', 'complete'].includes(screen);
-  const navTitle = ({ challenge: program, challenges: '30-Day Challenges', workout: 'Active Workout', rest: 'Rest Interval', exit: 'End Workout?', complete: 'Session Complete', reports: 'Progress Reports', settings: 'Settings', profile: 'My Profile', workoutSettings: 'Workout Settings', language: 'Language', reminder: 'Reminder', subscription: 'Subscription & Plan', customWorkout: 'Custom Workout Builder', premium: 'Go Pro', checkout: 'Confirm Payment', account: 'Account backup' } as Partial<Record<Screen, string>>)[screen] ?? 'Home Workout';
+  const navTitle = ({ challenge: program, challengeDay: `Day ${dayIndex} Overview`, challenges: '30-Day Challenges', workout: 'Active Workout', rest: 'Rest Interval', exit: 'End Workout?', complete: 'Session Complete', reports: 'Progress Reports', settings: 'Settings', profile: 'My Profile', workoutSettings: 'Workout Settings', language: 'Language', reminder: 'Reminder', subscription: 'Subscription & Plan', customWorkout: 'Custom Workout Builder', premium: 'Go Pro', checkout: 'Confirm Payment', account: 'Account backup' } as Partial<Record<Screen, string>>)[screen] ?? 'Home Workout';
 
   const startWorkout = (resume = false) => {
     if (!resume) {
@@ -613,6 +619,13 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
     setHistory([]);
     setScreen('rest');
   };
+  useEffect(() => {
+    if (screen !== 'workout' || workoutMode !== 'Time' || paused || timeLeft > 0) return;
+    const exerciseKey = `${workoutRunId.current}:${program}:${dayIndex}:${completedExercises}`;
+    if (timedExerciseCompletionRef.current === exerciseKey) return;
+    timedExerciseCompletionRef.current = exerciseKey;
+    finishExercise();
+  }, [screen, workoutMode, paused, timeLeft, program, dayIndex, completedExercises]);
   const notifyPaymentUnavailable = () => Alert.alert('Payments are coming soon', 'Chapa checkout is not connected yet. No payment will be taken, and Premium will not unlock until a verified purchase is available in Ethiopia.');
   const restorePurchases = async () => {
     if (!authUserId || !supabase) {
@@ -726,50 +739,41 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       <ScrollView contentContainerStyle={[s.content, isWorkoutScreen && s.workoutContent]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {screen === 'account' ? <AccountAccess profile={profile} onProfileChange={onProfileUpdate} onDone={(email) => { setSessionEmail(email); back(); }} /> : null}
         {screen === 'training' ? (
-          <>
-            <View style={s.greeting}><View><Text style={s.eyebrow}>YOUR DAILY RESET</Text><Text style={s.pageHeading}>Good morning,</Text><Text style={s.greetingName}>{profileName.split(' ')[0] || 'there'}</Text></View><View style={s.streakPill}><Text style={s.streakFire}>✦</Text><Text style={s.streakText}>{streak ? `${streak} day streak` : 'Start a streak'}</Text></View></View>
-            <Card style={s.heroCard}>
-              <View style={s.heroOrb}><Text style={s.heroOrbGlyph}>↗</Text></View>
-              <View style={s.heroTopline}><View style={s.heroTag}><Text style={s.heroTagText}>YOUR FREE PLAN</Text></View><Text style={s.heroDayTag}>DAY {dayIndex} / 30</Text></View>
-              <Text style={s.heroTitle}>Full Body{ '\n' }Reset</Text>
-              <Text style={s.heroSub}>A stronger you, one day at a time.</Text>
-              <View style={s.heroStats}><View style={s.heroStatItem}><Text style={s.heroStatValue}>{Math.max(1, Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60))}</Text><Text style={s.heroStatLabel}>MIN</Text></View><View style={s.heroStatDivider} /><View style={s.heroStatItem}><Text style={s.heroStatValue}>{activeExercises.length}</Text><Text style={s.heroStatLabel}>MOVES</Text></View><View style={s.heroStatDivider} /><View style={s.heroStatItem}><Text style={s.heroStatValue}>0</Text><Text style={s.heroStatLabel}>EQUIPMENT</Text></View></View>
-              <View style={s.progressMeta}><Text style={s.progressCaption}>YOUR 30-DAY JOURNEY</Text><Text style={s.progressText}>{completedDays} / 30</Text></View><View style={s.progressTrack}><View style={[s.progressFill, { width: `${Math.min(completedDays / 30 * 100, 100)}%` }]} /></View>
-              <Button label={completedExercises > 0 && completedExercises < 14 ? 'Resume workout' : completedDays ? `Start day ${dayIndex}` : 'Start your first workout'} onPress={() => completedExercises > 0 && completedExercises < 14 ? startWorkout(true) : startWorkout(false)} trailing="→" />
-            </Card>
-            <SectionTitle title="More 30-Day Challenges" action="See all" onAction={() => push('challenges')} />
-            <View style={s.programGrid}>
-              {programs.map((item, index) => {
-                const slug = programCatalog.programs.find((candidate) => candidate.title === item)?.slug ?? '';
-                const owned = hasProgramAccess(slug);
-                return <Pressable key={item} onPress={() => openProgram(item)} style={s.programCard}><View style={[s.programIcon, { backgroundColor: ['#FBE2D7', '#F4E8D5', '#F9EBDD', '#EDE5DE', '#F7DFD9'][index] }]}><Text style={s.programEmoji}>{['◈', '↗', '◆', '⬡', '◌'][index]}</Text></View><Text style={s.programTitle}>{item}</Text><Text style={s.programMeta}>30 days · {owned ? 'Start challenge' : 'Premium package'}</Text>{!owned ? <View style={s.lockDot}><Text style={s.lockText}>PRO</Text></View> : null}</Pressable>;
-              })}
-            </View>
-            <SectionTitle title="Your week" action="Reports" onAction={() => tab('reports')} />
-            <Card style={s.weekCard}><Text style={s.weekTotal}>{weekMinutes} <Text style={s.weekUnit}>min this week</Text></Text><View style={s.weekBars}>{weekActivity.map((item, index) => <View key={`${item.label}-${index}`} style={s.weekCol}><View style={[s.weekBar, { height: Math.max(7, Math.round(item.minutes / weekMaxMinutes * 48)), backgroundColor: item.minutes ? C.accent : C.pale }]} /><Text style={s.weekDay}>{item.label}</Text></View>)}</View>{workoutHistory.length ? null : <Text style={s.exerciseDetail}>Finish a workout to see your activity here.</Text>}</Card>
-          </>
+          <TodayScreen
+            firstName={profileName.split(' ')[0] || 'there'}
+            streak={streak}
+            dayIndex={dayIndex}
+            completedDays={completedDays}
+            exerciseCount={activeExercises.length}
+            sessionMinutes={Math.max(1, Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60))}
+            completedExercises={completedExercises}
+            weekMinutes={weekMinutes}
+            weekActivity={weekActivity}
+            weekMaxMinutes={weekMaxMinutes}
+            hasWorkoutHistory={workoutHistory.length > 0}
+            canAccessProgram={hasProgramAccess}
+            onStartWorkout={() => push('challengeDay')}
+            onOpenChallenges={() => push('challenges')}
+            onOpenProgram={openProgram}
+            onOpenProgress={() => tab('reports')}
+            onOpenReminders={() => push('reminder')}
+          />
         ) : null}
 
         {screen === 'challenges' || screen === 'challenge' ? (
           <>
             {screen === 'challenges' ? (
-              <>
-                <Text style={s.eyebrow}>FIND YOUR NEXT GOAL</Text>
-                <Text style={s.pageHeading}>30-Day Challenges</Text>
-                <Text style={s.bodyCopy}>Choose a plan that fits your training goals. Premium unlocks all five challenge packages.</Text>
-                {programCatalog.programs.map((item, index) => (
-                  <Pressable key={item.slug} onPress={() => openProgram(item.title)} style={s.challengeListCard}>
-                    <View style={[s.programIcon, { backgroundColor: item.accessTier === 'free' ? C.pale : ['#FBE2D7', '#F4E8D5', '#F9EBDD', '#EDE5DE', '#F7DFD9'][index - 1] }]}>
-                      <Text style={s.programEmoji}>{['✦', '◈', '↗', '◆', '⬡', '◌'][index]}</Text>
-                    </View>
-                    <View style={s.challengeListCopy}>
-                      <Text style={s.programTitle}>{item.title}</Text>
-                      <Text style={s.programMeta}>{item.accessTier === 'free' ? 'Free' : hasProgramAccess(item.slug) ? 'Purchased' : 'Premium package'} · 30 days · Bodyweight</Text>
-                    </View>
-                    <Text style={item.accessTier === 'premium' && !hasProgramAccess(item.slug) ? s.proPill : s.chevron}>{item.accessTier === 'premium' && !hasProgramAccess(item.slug) ? 'PRO' : '›'}</Text>
-                  </Pressable>
-                ))}
-              </>
+              <ChallengeCatalogScreen
+                programs={programCatalog.programs.map((item) => ({
+                  slug: item.slug,
+                  title: item.title,
+                  description: item.description,
+                  isFree: item.accessTier === 'free',
+                  progress: item.title === 'Full Body Reset' ? completedDays : programProgress[item.title] ?? 0,
+                  unlocked: hasProgramAccess(item.slug),
+                }))}
+                onSelect={openProgram}
+              />
             ) : (
               <>
                 <Text style={s.eyebrow}>{currentProgram.accessTier === 'free' ? 'FREE 30-DAY CHALLENGE' : hasProgramAccess(currentProgram.slug) ? 'PREMIUM CHALLENGE' : 'PREMIUM · LOCKED PREVIEW'}</Text>
@@ -789,13 +793,29 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
                 {currentPlanDay.isRestDay ? (
                   <Card style={s.dayCard}><Text style={s.eyebrow}>DAY {dayIndex} · RECOVERY</Text><Text style={s.cardHeading}>{currentPlanDay.title}</Text><Text style={s.bodyCopy}>Take a recovery day. A gentle walk and light stretching are optional.</Text>{hasProgramAccess(currentProgram.slug) ? <Button label="Complete recovery day" onPress={finishRecoveryDay} trailing="→" /> : <Button label="View Premium plans" onPress={() => push('premium')} trailing="→" />}</Card>
                 ) : (
-                  <Card style={s.dayCard}><Text style={s.eyebrow}>DAY {dayIndex} · {currentPlanDay.phaseTitle}</Text><Text style={s.cardHeading}>{currentPlanDay.title}</Text><Text style={s.bodyCopy}>About {Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60)} min · {activeExercises.length} exercises · No equipment</Text>{hasProgramAccess(currentProgram.slug) ? <Button label={completedExercises > 0 && completedExercises < activeExercises.length ? 'Resume Day' : `Start Day ${dayIndex}`} onPress={() => startWorkout(completedExercises > 0)} trailing="→" /> : <Button label="View Premium plans" onPress={() => push('premium')} trailing="→" />}</Card>
+                  <Card style={s.dayCard}><Text style={s.eyebrow}>DAY {dayIndex} · {currentPlanDay.phaseTitle}</Text><Text style={s.cardHeading}>{currentPlanDay.title}</Text><Text style={s.bodyCopy}>About {Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60)} min · {activeExercises.length} exercises · No equipment</Text>{hasProgramAccess(currentProgram.slug) ? <Button label={completedExercises > 0 && completedExercises < activeExercises.length ? 'Resume Day' : `Start Day ${dayIndex}`} onPress={() => push('challengeDay')} trailing="→" /> : <Button label="View Premium plans" onPress={() => push('premium')} trailing="→" />}</Card>
                 )}
                 <SectionTitle title={currentPlanDay.isRestDay ? 'Recovery guidance' : `Day ${dayIndex} workout`} />
                 {currentPlanDay.isRestDay ? <Text style={s.bodyCopy}>Rest supports recovery and helps you return ready for your next workout.</Text> : activeExercises.slice(0, currentProgram.accessTier === 'premium' && !hasProgramAccess(currentProgram.slug) ? 3 : activeExercises.length).map(([name, detail, time], index) => <View key={`${name}-${index}`} style={s.exerciseListRow}><View style={s.exerciseNum}><Text style={s.exerciseNumText}>{String(index + 1).padStart(2, '0')}</Text></View><View style={s.exerciseCopy}><Text style={s.exerciseName}>{name}</Text><Text style={s.exerciseDetail}>{detail}</Text></View><Text style={s.exerciseTime}>{time}</Text></View>)}
               </>
             )}
           </>
+        ) : null}
+
+        {screen === 'challengeDay' ? (
+          <ChallengeDayView
+            challengeName={program}
+            dayTitle={currentPlanDay.title}
+            phaseTitle={currentPlanDay.phaseTitle}
+            dayNumber={dayIndex}
+            completedDays={activeProgress}
+            durationMinutes={Math.max(1, Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60))}
+            exercises={activeExercises.map(([name, detail, duration, muscles]) => ({ name, detail, duration, muscles }))}
+            canStart={hasProgramAccess(currentProgram.slug) && !currentPlanDay.isRestDay}
+            resume={completedExercises > 0 && completedExercises < activeExercises.length}
+            onStart={() => startWorkout(completedExercises > 0 && completedExercises < activeExercises.length)}
+            onUnlock={() => push('premium')}
+          />
         ) : null}
 
         {screen === 'workout' ? <>
@@ -838,7 +858,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
         {screen === 'checkout' ? <><Text style={s.eyebrow}>PAYMENT OPTIONS</Text><Text style={s.pageHeading}>Premium checkout</Text><Card><View style={s.row}><Text style={s.rowLabel}>Selected plan</Text><Text style={s.metricStrong}>{plan}</Text></View><View style={s.row}><Text style={s.rowLabel}>Price</Text><Text style={s.metricStrong}>{plan === 'Yearly' ? 'ETB 6,339.20 / year' : plan === 'Monthly' ? 'ETB 1,583.22 / month' : 'ETB 12,699.00 once'}</Text></View><Text style={s.bodyCopy}>For users in Ethiopia. Your Premium access will start only after a payment is verified.</Text></Card><SectionTitle title="Payment provider" /><Card><View style={s.row}><Text style={s.planTitle}>Chapa</Text><Text style={s.proPill}>COMING SOON</Text></View><Text style={s.bodyCopy}>Local payment options will appear here after Chapa is connected.</Text></Card><Button label="Payments coming soon" onPress={notifyPaymentUnavailable} trailing="→" /><Text style={s.legalCopy}>No payment is taken in this version. Premium remains locked until checkout is configured and verified.</Text></> : null}
         {screen === 'complete' && sessionSyncMessage ? <Card><Text style={s.bodyCopy}>{sessionSyncMessage}</Text></Card> : null}
       </ScrollView>
-      {isMainTab ? <View style={s.tabBar}>{([['training', '⌂', 'Today'], ['reports', '▥', 'Progress'], ['settings', '⚙', 'Profile']] as const).map(([target, icon, label]) => <Pressable key={target} accessibilityRole="button" accessibilityState={{ selected: screen === target }} onPress={() => tab(target)} style={[s.tabItem, screen === target && s.tabItemActive]}><Text style={[s.tabIcon, screen === target && s.tabActive]}>{icon}</Text><Text style={[s.tabLabel, screen === target && s.tabActive]}>{label}</Text></Pressable>)}</View> : null}
+      {isMainTab ? <View style={s.tabBar}>{([['training', 'home', 'Today'], ['reports', 'chart', 'Progress'], ['settings', 'person', 'Profile']] as const).map(([target, icon, label]) => <Pressable key={target} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: screen === target }} onPress={() => tab(target)} style={[s.tabItem, screen === target && s.tabItemActive]}><AppIcon name={icon} size={20} color={screen === target ? C.accent : '#817970'} /><Text style={[s.tabLabel, screen === target && s.tabActive]}>{label}</Text></Pressable>)}</View> : null}
     </SafeAreaView>
   );
 }

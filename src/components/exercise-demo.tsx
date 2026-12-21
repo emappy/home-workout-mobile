@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useEvent } from 'expo';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const PREVIEW_BASE_URL = 'https://previews.movekit.com/exercises';
 
@@ -10,7 +10,7 @@ export default function ExerciseDemo({ exerciseName, exerciseSlug }: { exerciseN
   const previewEnabled = __DEV__ && Boolean(exerciseSlug);
   const posterUrl = previewEnabled ? `${PREVIEW_BASE_URL}/${exerciseSlug}/poster-thumb.webp` : null;
   const videoUrl = previewEnabled ? `${PREVIEW_BASE_URL}/${exerciseSlug}/video.mp4` : null;
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(previewEnabled);
   const player = useVideoPlayer(videoUrl, (videoPlayer) => {
     videoPlayer.loop = true;
     videoPlayer.muted = true;
@@ -18,26 +18,34 @@ export default function ExerciseDemo({ exerciseName, exerciseSlug }: { exerciseN
   const { status } = useEvent(player, 'statusChange', { status: player.status });
 
   useEffect(() => {
-    setPlaying(false);
-  }, [exerciseSlug]);
+    setPlaying(previewEnabled);
+  }, [exerciseSlug, previewEnabled]);
 
   useEffect(() => {
     if (!previewEnabled) return;
     if (playing && status === 'readyToPlay') player.play();
     else player.pause();
-  }, [playing, previewEnabled, player, status]);
+  }, [playing, previewEnabled, player, status, videoUrl]);
 
   return (
     <View style={styles.frame} accessibilityLabel={`Exercise demonstration: ${exerciseName}`}>
       {playing && videoUrl && status !== 'error' ? (
-        <VideoView
-          player={player}
-          style={StyleSheet.absoluteFill}
-          contentFit="contain"
-          nativeControls
-          surfaceType="textureView"
-          accessibilityLabel={`${exerciseName} demonstration video`}
-        />
+        <>
+          <VideoView
+            player={player}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            nativeControls
+            surfaceType="textureView"
+            accessibilityLabel={`${exerciseName} demonstration video`}
+          />
+          {status !== 'readyToPlay' ? (
+            <View pointerEvents="none" style={styles.loadingOverlay}>
+              <ActivityIndicator color="#B94F3C" size="large" />
+              <Text style={styles.loadingText}>Loading demonstration…</Text>
+            </View>
+          ) : null}
+        </>
       ) : posterUrl ? (
         <Image
           source={{ uri: posterUrl }}
@@ -72,6 +80,8 @@ export default function ExerciseDemo({ exerciseName, exerciseSlug }: { exerciseN
 const styles = StyleSheet.create({
   frame: { height: 210, borderRadius: 24, overflow: 'hidden', backgroundColor: '#F1E5DA', marginTop: 18, alignItems: 'center', justifyContent: 'center' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(247,243,236,0.26)' },
+  loadingOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: 'rgba(247,243,236,0.55)' },
+  loadingText: { color: '#292B2D', fontSize: 11, fontWeight: '700' },
   playButton: { width: 58, height: 58, borderRadius: 30, backgroundColor: '#292B2D', alignItems: 'center', justifyContent: 'center', marginBottom: 11 },
   playIcon: { color: '#F08A72', fontSize: 20, marginLeft: 3 },
   figure: { color: '#B94F3C', fontSize: 78, marginBottom: 9 },
