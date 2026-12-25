@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +11,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { JetBrainsMono_600SemiBold } from '@expo-google-fonts/jetbrains-mono';
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import AccountAccess from '../components/account-access';
 import { AppIcon, type AppIconName } from '../components/ui/app-icon';
 import GoogleSignInButton from '../components/google-sign-in-button';
@@ -20,23 +23,23 @@ import MainApp from '../components/main-app';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Answers } from '../types/profile';
 
-const INK = '#292B2D';
-const MUTED = '#77746F';
-const ACCENT = '#B94F3C';
-const PALE = '#FCE8E1';
-const LINE = '#EAE3DA';
+const INK = '#232425';
+const MUTED = '#66625D';
+const ACCENT = '#AE4631';
+const PALE = '#F7E6E0';
+const LINE = '#EAE3DC';
 const SURFACE = '#FFFFFF';
-const BACKGROUND = '#F7F3EC';
+const BACKGROUND = '#FAF6F2';
 const TOTAL_STEPS = 6;
 
 const initialAnswers: Answers = {
   gender: '',
-  goal: '',
+  goal: 'Build Muscle',
   height: '176',
   weight: '72.4',
   birthYear: '1996',
   targetWeight: '68.0',
-  level: '',
+  level: 'Intermediate',
   frequency: '',
 };
 
@@ -152,21 +155,25 @@ function Field({
   secureTextEntry?: boolean;
   keyboardType?: 'default' | 'email-address' | 'numeric';
 }) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   return (
     <View style={styles.fieldWrap}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        autoCapitalize={secureTextEntry || keyboardType === 'email-address' ? 'none' : 'words'}
-        autoCorrect={false}
-        keyboardType={keyboardType ?? 'default'}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor="#9B938B"
-        secureTextEntry={secureTextEntry}
-        style={styles.input}
-        value={value}
-      />
+      <View style={secureTextEntry && styles.passwordField}>
+        <TextInput
+          accessibilityLabel={label}
+          autoCapitalize={secureTextEntry || keyboardType === 'email-address' ? 'none' : 'words'}
+          autoCorrect={false}
+          keyboardType={keyboardType ?? 'default'}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#9B938B"
+          secureTextEntry={secureTextEntry && !passwordVisible}
+          style={[styles.input, secureTextEntry && styles.passwordInput]}
+          value={value}
+        />
+        {secureTextEntry ? <Pressable accessibilityRole="button" accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'} onPress={() => setPasswordVisible((visible) => !visible)} style={styles.passwordToggle}><AppIcon name={passwordVisible ? 'visibilityOff' : 'visibility'} size={19} color={MUTED} /></Pressable> : null}
+      </View>
     </View>
   );
 }
@@ -197,11 +204,25 @@ export default function IndexScreen() {
     setProfile(null);
     AsyncStorage.multiRemove(['home-workout-profile', 'home-workout-state']).catch(() => {});
   };
-  if (!ready) return <SafeAreaView style={styles.safeArea}><View style={styles.loading}><ActivityIndicator color={ACCENT} /><Text style={styles.subtitle}>Loading your training plan…</Text></View></SafeAreaView>;
+  if (!ready) return <SafeAreaView style={styles.safeArea}><View style={styles.launchScreen}>
+    <View style={styles.launchSpacer} />
+    <View style={styles.launchCenter}>
+      <View style={styles.launchBrandGroup}>
+        <View style={styles.launchMark}><AppIcon name="bolt" size={40} color="#FFFFFF" /></View>
+        <View style={styles.launchTitleGroup}><Text style={styles.launchTitle}>Home Workout</Text><Text style={styles.launchSubtitle}>30-Day Home Training</Text></View>
+      </View>
+      <View style={styles.launchProgressGroup} accessibilityRole="progressbar" accessibilityLabel="Loading your plan">
+        <View style={styles.launchTrack}><View style={styles.launchFill} /></View>
+        <Text style={styles.launchLoading}>Loading your plan...</Text>
+      </View>
+    </View>
+    <Text style={styles.launchVersion}>v1.0 · Ready</Text>
+  </View></SafeAreaView>;
   return profile ? <MainApp profile={profile} onResetProfile={resetProfile} onProfileUpdate={updateProfile} startOnPremium={startOnPremium} /> : <OnboardingFlow onComplete={completeOnboarding} />;
 }
 
 function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPremium?: boolean) => void }) {
+  const [fontsLoaded] = useFonts({ InterRegular: Inter_400Regular, InterSemiBold: Inter_600SemiBold, JetBrainsMonoSemiBold: JetBrainsMono_600SemiBold, SpaceGroteskSemiBold: SpaceGrotesk_600SemiBold, SpaceGroteskBold: SpaceGrotesk_700Bold });
   const [step, setStep] = useState(1);
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [name, setName] = useState('');
@@ -214,6 +235,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [customFrequencyOpen, setCustomFrequencyOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [complete, setComplete] = useState(false);
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const [profileSyncWarning, setProfileSyncWarning] = useState('');
@@ -303,6 +325,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
   };
 
   const saveProfile = async () => {
+    setSaveFailed(false);
     if (!name.trim() || !email.includes('@') || password.length < 8) {
       setFormError('Enter your name, a valid email, and a password with at least 8 characters.');
       return;
@@ -363,6 +386,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
       setAnswers(savedAnswers);
       setComplete(true);
     } catch (error) {
+      setSaveFailed(true);
       setFormError(error instanceof Error ? error.message : 'Could not create your account. Please try again.');
     } finally {
       setSaving(false);
@@ -421,7 +445,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
         ? `${profileSyncWarning} You can still continue with the free plan.`
         : 'Your 30-day Full Body Reset is ready. You can start free or explore Home Workout Pro.'
     : step === TOTAL_STEPS + 1
-        ? 'Save your profile details and get ready for your 30-day Full Body Reset challenge.'
+        ? 'Save your profile details and start your 30-day Full Body Reset challenge.'
         : [
             'This helps us personalize your training and workout intensity.',
             'Saved to your profile preferences to help track your personal fitness focus.',
@@ -473,11 +497,11 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
             {complete || step === TOTAL_STEPS + 1 ? <Text style={styles.eyebrow}>
               {complete ? 'YOUR 30-DAY RESET IS READY' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
             </Text> : null}
-            <Text style={[styles.heading, step === 1 && !complete && styles.genderHeading]}>{title}</Text>
+            <Text style={[styles.heading, fontsLoaded && styles.fontSpaceBold, step === 1 && !complete && styles.genderHeading]}>{title}</Text>
             {step === 1 && !complete ? (
               <View style={styles.genderInfo}>
-                <View style={styles.genderInfoMark}><Text style={styles.genderInfoGlyph}>i</Text></View>
-                <Text style={styles.genderInfoText}>This will help us calculate your metabolic rate and adjust the intensity.</Text>
+                <View style={styles.genderInfoMark}><AppIcon name="lightbulb" size={20} color={ACCENT} /></View>
+                <Text style={[styles.genderInfoText, fontsLoaded && styles.fontInter]} >This will help us calculate our metabolic rate to adjust the intensity.</Text>
               </View>
             ) : subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
           </View>
@@ -646,15 +670,19 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
             </View>
           ) : (
             <View style={styles.options}>
-              <GoogleSignInButton onSignedIn={saveWithGoogle} />
-              <View style={styles.separator}><View style={styles.separatorLine} /><Text style={styles.separatorText}>OR CREATE WITH EMAIL</Text><View style={styles.separatorLine} /></View>
+              {saveFailed ? <View style={styles.saveErrorPanel}>
+                <View style={styles.saveErrorIcon}><AppIcon name="close" size={19} color="#BA1A1A" /></View>
+                <Text style={styles.saveErrorTitle}>Couldn't save your account & answers</Text>
+                <Text style={styles.saveErrorCopy}>Your 6 questionnaire answers are safely kept on this device. Retry saving to enter your training dashboard.</Text>
+              </View> : null}
               <View style={styles.formCard}>
-                <View style={styles.readyBadge}><Text style={styles.readyBadgeText}>✓  6 PROFILE PREFERENCES READY TO SAVE</Text></View>
-                <Text style={styles.summary}>{answers.goal} · {answers.weight} kg → {answers.targetWeight} kg · {answers.level} · {answers.frequency}</Text>
-                <Field label="Full name" value={name} onChangeText={setName} placeholder="Your name" />
-                <Field label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
+                <Field label="Full Name" value={name} onChangeText={setName} placeholder="Your name" />
+                <Field label="Email Address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
                 <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />
               </View>
+              <View style={styles.separator}><View style={styles.separatorLine} /><Text style={styles.separatorText}>or</Text><View style={styles.separatorLine} /></View>
+              <GoogleSignInButton onSignedIn={saveWithGoogle} />
+              {saveFailed ? <Pressable accessibilityRole="button" onPress={() => { setSaveFailed(false); setFormError(''); }} style={styles.previewLink}><Text style={styles.previewText}>Edit Account Details</Text></Pressable> : null}
             </View>
           )}
 
@@ -663,11 +691,8 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
           {!complete && step === TOTAL_STEPS + 1 ? (
             <>
               <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving} onPress={saveProfile} style={[styles.primaryButton, saving && { opacity: 0.65 }]}>
-                <Text style={styles.primaryButtonText}>{saving ? 'Creating account…' : 'Create account & save answers'}</Text>
+                <Text style={styles.primaryButtonText}>{saving ? 'Creating account…' : saveFailed ? 'Retry' : 'Create Account'}</Text>
                 <Text style={styles.primaryArrow}>{saving ? '' : '→'}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => { setFormError(''); setSignInOpen(true); }} style={styles.previewLink}>
-                <Text style={styles.previewText}>Already have an account? Sign in</Text>
               </Pressable>
             </>
           ) : null}
@@ -699,7 +724,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
               disabled={!canContinue()}
               onPress={goNext}
               style={[styles.genderNextButton, !canContinue() && styles.genderNextDisabled]}>
-              <Text style={styles.genderNextText}>{step === TOTAL_STEPS ? 'Continue to Create Account' : 'Continue'}</Text>
+              <Text style={styles.genderNextText}>{step === 1 ? 'Next' : step === TOTAL_STEPS ? 'Continue to Create Account' : 'Continue'}</Text>
               {step > 1 ? <AppIcon name="arrow" size={18} color="#FFFFFF" /> : null}
             </Pressable>
             {step === 1 ? <Pressable
@@ -723,6 +748,19 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: BACKGROUND },
   genderSafeArea: { backgroundColor: BACKGROUND },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  launchScreen: { flex: 1, maxWidth: 390, width: '100%', alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 24, backgroundColor: SURFACE, justifyContent: 'space-between' },
+  launchSpacer: { height: 32 },
+  launchCenter: { alignItems: 'center', gap: 24 },
+  launchBrandGroup: { alignItems: 'center', gap: 12 },
+  launchMark: { width: 80, height: 80, borderRadius: 16, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
+  launchTitleGroup: { alignItems: 'center', gap: 4 },
+  launchTitle: { color: INK, fontSize: 40, lineHeight: 44, fontWeight: '700', letterSpacing: -0.5 },
+  launchSubtitle: { color: MUTED, fontSize: 14, lineHeight: 20 },
+  launchProgressGroup: { width: 192, alignItems: 'center', gap: 8 },
+  launchTrack: { width: '100%', height: 6, borderRadius: 999, backgroundColor: '#E5DDD4', overflow: 'hidden' },
+  launchFill: { width: '100%', height: '100%', borderRadius: 999, backgroundColor: ACCENT },
+  launchLoading: { color: MUTED, fontSize: 12, lineHeight: 14, fontWeight: '600' },
+  launchVersion: { color: MUTED, fontSize: 12, lineHeight: 16, letterSpacing: 0, textAlign: 'center' },
   topBar: { height: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
   genderTopBar: { height: 26 },
   genderStepLabel: { color: INK, fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
@@ -739,29 +777,29 @@ const styles = StyleSheet.create({
   genderScrollContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 4 },
   headingBlock: { marginBottom: 22 },
   genderHeadingBlock: { marginBottom: 0 },
-  genderHeading: { fontSize: 20, lineHeight: 24, letterSpacing: -0.2 },
-  genderInfo: { minHeight: 46, marginTop: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 11, backgroundColor: '#F4EFE9', flexDirection: 'row', alignItems: 'center', gap: 9 },
-  genderInfoMark: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#F8DFD4', alignItems: 'center', justifyContent: 'center' },
+  genderHeading: { fontSize: 28, lineHeight: 32, letterSpacing: -0.25 },
+  genderInfo: { minHeight: 56, marginTop: 0, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F4EFE9', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  genderInfoMark: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   genderInfoGlyph: { color: ACCENT, fontSize: 12, fontWeight: '800' },
-  genderInfoText: { color: '#615F5C', flex: 1, fontSize: 10, lineHeight: 14 },
+  genderInfoText: { color: '#66625D', flex: 1, fontSize: 14, lineHeight: 20 },
   genderOptions: { flex: 1, justifyContent: 'center' },
   genderOtherButton: { alignSelf: 'center', marginTop: 4, minHeight: 24, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
-  genderOtherText: { color: '#6B6864', fontSize: 11 },
+  genderOtherText: { color: '#66625D', fontSize: 14, lineHeight: 20 },
   genderOtherTextSelected: { color: ACCENT, fontWeight: '700' },
   genderFooter: { paddingHorizontal: 16, paddingTop: 3, paddingBottom: 6, backgroundColor: BACKGROUND },
   genderSegments: { flexDirection: 'row', gap: 4, marginBottom: 9 },
   genderSegment: { flex: 1, height: 4, borderRadius: 3, backgroundColor: '#E5DED6' },
   genderSegmentActive: { backgroundColor: ACCENT },
   genderFormError: { color: '#A33D36', fontSize: 11, marginBottom: 5 },
-  genderNextButton: { height: 46, borderRadius: 24, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
+  genderNextButton: { height: 56, borderRadius: 999, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
   genderNextDisabled: { backgroundColor: '#D9D1CC' },
-  genderNextText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  genderNextText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, fontWeight: '600' },
   eyebrow: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1.8, marginBottom: 10 },
-  heading: { color: INK, fontSize: 29, lineHeight: 35, fontWeight: '800', letterSpacing: -0.7 },
+  heading: { color: INK, fontSize: 28, lineHeight: 32, fontWeight: '700', letterSpacing: -0.25 },
   subtitle: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 9 },
   options: { gap: 10 },
   choice: { minHeight: 68, borderRadius: 19, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingVertical: 15, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  choiceSelected: { backgroundColor: '#FCE8E1', borderColor: ACCENT, borderWidth: 1.5 },
+  choiceSelected: { backgroundColor: '#F7E6E0', borderColor: ACCENT, borderWidth: 1.5 },
   choiceTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   choiceCopy: { flex: 1, paddingRight: 12 },
   choiceTitle: { color: INK, fontWeight: '700', fontSize: 15 },
@@ -775,14 +813,23 @@ const styles = StyleSheet.create({
   radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.5, borderColor: '#C9C1B8', alignItems: 'center', justifyContent: 'center' },
   radioSelected: { borderColor: ACCENT },
   radioDot: { height: 11, width: 11, borderRadius: 6, backgroundColor: ACCENT },
-  primaryButton: { minHeight: 58, paddingHorizontal: 20, borderRadius: 17, backgroundColor: '#F08A72', marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  primaryButton: { minHeight: 58, paddingHorizontal: 20, borderRadius: 17, backgroundColor: '#AE4631', marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   onboardingNextButton: { minHeight: 54, borderRadius: 27, backgroundColor: ACCENT },
   onboardingNextDisabled: { backgroundColor: '#D6CFC9' },
   onboardingNextText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   onboardingNextArrow: { color: '#FFFFFF' },
   primaryButtonText: { color: INK, fontSize: 15, fontWeight: '800', flexShrink: 1 },
   primaryArrow: { color: INK, fontSize: 22, fontWeight: '700', marginLeft: 12 },
+  fontSpaceBold: { fontFamily: 'SpaceGroteskBold' },
+  fontSpaceSemiBold: { fontFamily: 'SpaceGroteskSemiBold' },
+  fontInter: { fontFamily: 'InterRegular' },
+  fontInterSemiBold: { fontFamily: 'InterSemiBold' },
+  fontMono: { fontFamily: 'JetBrainsMonoSemiBold' },
   formCard: { borderRadius: 20, padding: 18, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, gap: 14 },
+  saveErrorPanel: { alignItems: 'center', padding: 16, borderRadius: 12, backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#FECACA', gap: 8 },
+  saveErrorIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  saveErrorTitle: { color: '#991B1B', textAlign: 'center', fontSize: 16, fontWeight: '700' },
+  saveErrorCopy: { color: '#7F1D1D', textAlign: 'center', fontSize: 12, lineHeight: 17 },
   bodyMetricsContent: { gap: 12 },
   unitSwitcher: { alignSelf: 'flex-start', flexDirection: 'row', gap: 3, padding: 3, borderRadius: 12, backgroundColor: '#F0EBE5', borderWidth: 1, borderColor: LINE },
   unitChoice: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 9 },
@@ -812,6 +859,9 @@ const styles = StyleSheet.create({
   twoFields: { flexDirection: 'row', gap: 12 },
   halfField: { flex: 1 },
   fieldWrap: { gap: 7 },
+  passwordField: { position: 'relative', justifyContent: 'center' },
+  passwordInput: { paddingRight: 48 },
+  passwordToggle: { position: 'absolute', right: 13, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', width: 28 },
   fieldLabel: { color: INK, fontSize: 12, fontWeight: '700' },
   input: { height: 49, borderWidth: 1, borderColor: LINE, borderRadius: 11, paddingHorizontal: 13, color: INK, backgroundColor: '#FCFDFC', fontSize: 15 },
   metricRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 3 },

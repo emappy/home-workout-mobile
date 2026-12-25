@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useEvent } from 'expo';
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const PREVIEW_BASE_URL = 'https://previews.movekit.com/exercises';
 
-export default function ExerciseDemo({ exerciseName, exerciseSlug }: { exerciseName: string; exerciseSlug?: string }) {
+export default function ExerciseDemo({ exerciseName, exerciseSlug, stageHeight, posterSource, audioEnabled = false }: { exerciseName: string; exerciseSlug?: string; stageHeight?: number; posterSource?: ImageSource; audioEnabled?: boolean }) {
   const previewEnabled = __DEV__ && Boolean(exerciseSlug);
   const posterUrl = previewEnabled ? `${PREVIEW_BASE_URL}/${exerciseSlug}/poster-thumb.webp` : null;
   const videoUrl = previewEnabled ? `${PREVIEW_BASE_URL}/${exerciseSlug}/video.mp4` : null;
   const [playing, setPlaying] = useState(previewEnabled);
   const player = useVideoPlayer(videoUrl, (videoPlayer) => {
     videoPlayer.loop = true;
-    videoPlayer.muted = true;
+    videoPlayer.muted = !audioEnabled;
   });
   const { status } = useEvent(player, 'statusChange', { status: player.status });
 
@@ -27,33 +27,39 @@ export default function ExerciseDemo({ exerciseName, exerciseSlug }: { exerciseN
     else player.pause();
   }, [playing, previewEnabled, player, status, videoUrl]);
 
+  useEffect(() => {
+    player.muted = !audioEnabled;
+  }, [audioEnabled, player]);
+
   return (
-    <View style={styles.frame} accessibilityLabel={`Exercise demonstration: ${exerciseName}`}>
+    <View style={[styles.frame, stageHeight ? { height: stageHeight, marginTop: 0, borderRadius: 0 } : null]} accessibilityLabel={`Exercise demonstration: ${exerciseName}`}>
+      {posterSource || posterUrl ? (
+        <Image
+          source={posterSource ?? { uri: posterUrl! }}
+          style={StyleSheet.absoluteFill}
+          contentFit={stageHeight ? 'cover' : 'contain'}
+          cachePolicy="memory-disk"
+          accessibilityLabel={`${exerciseName} demonstration image`}
+        />
+      ) : null}
+
       {playing && videoUrl && status !== 'error' ? (
         <>
           <VideoView
             player={player}
             style={StyleSheet.absoluteFill}
-            contentFit="contain"
-            nativeControls
+            contentFit={stageHeight ? 'cover' : 'contain'}
+            nativeControls={!stageHeight}
             surfaceType="textureView"
             accessibilityLabel={`${exerciseName} demonstration video`}
           />
-          {status !== 'readyToPlay' ? (
+          {status !== 'readyToPlay' && !posterSource ? (
             <View pointerEvents="none" style={styles.loadingOverlay}>
               <ActivityIndicator color="#B94F3C" size="large" />
               <Text style={styles.loadingText}>Loading demonstration…</Text>
             </View>
           ) : null}
         </>
-      ) : posterUrl ? (
-        <Image
-          source={{ uri: posterUrl }}
-          style={StyleSheet.absoluteFill}
-          contentFit="contain"
-          cachePolicy="memory-disk"
-          accessibilityLabel={`${exerciseName} demonstration poster`}
-        />
       ) : null}
 
       {!playing || status === 'error' ? (

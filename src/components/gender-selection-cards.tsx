@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 
-const ACCENT = '#B64B3A';
+const ACCENT = '#AE4631';
 
 const OPTIONS = [
   { label: 'Male', image: require('../../assets/images/onboarding/ethiopian-male-knee.png') },
@@ -98,22 +98,18 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    borderRadius: 26,
-    backgroundColor: '#F8F6FB',
-    borderColor: '#EEEAF2',
+    borderRadius: 16,
+    backgroundColor: '#F4EFE9',
+    borderColor: '#EAE3DC',
     borderWidth: 1.5,
     paddingBottom: 18,
   },
   cardSelected: {
-    backgroundColor: '#F3EFF8',
+    backgroundColor: '#F5EBD8',
     borderColor: ACCENT,
-    shadowColor: ACCENT,
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    borderWidth: 2,
   },
   character: { position: 'absolute', top: -34, alignSelf: 'center' },
-  label: { color: '#27262A', fontSize: 17, fontWeight: '800', textAlign: 'center' },
+  label: { color: '#232425', fontSize: 18, lineHeight: 22, fontWeight: '600', textAlign: 'center' },
   labelSelected: { color: ACCENT },
 });

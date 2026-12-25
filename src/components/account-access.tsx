@@ -5,7 +5,7 @@ import GoogleSignInButton from './google-sign-in-button';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Answers } from '../types/profile';
 
-const C = { ink: '#292B2D', muted: '#77746F', accent: '#B94F3C', pale: '#FCE8E1', line: '#EAE3DA', white: '#FFFFFF' };
+const C = { ink: '#232425', muted: '#66625D', accent: '#AE4631', pale: '#F7E6E0', line: '#EAE3DC', white: '#FFFFFF' };
 
 export default function AccountAccess({
   profile,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   separator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 7 },
   separatorLine: { flex: 1, height: 1, backgroundColor: C.line },
   separatorText: { color: C.muted, fontSize: 9, fontWeight: '800', letterSpacing: 0.7 },
-  button: { minHeight: 54, borderRadius: 16, backgroundColor: '#F08A72', alignItems: 'center', justifyContent: 'center', marginTop: 19 },
+  button: { minHeight: 54, borderRadius: 16, backgroundColor: '#AE4631', alignItems: 'center', justifyContent: 'center', marginTop: 19 },
   buttonBusy: { opacity: 0.7 },
   buttonText: { color: C.ink, fontSize: 14, fontWeight: '800' },
 });

@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workout Complete — Home Workout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="023fd8682653ac24===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#AE4631',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F7E6E0',
+        'light-on-primary-container': '#7A2E1E',
+        'light-secondary': '#7C5D3B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EBD8',
+        'light-on-secondary-container': '#4A3723',
+        'light-tertiary': '#B54B34',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E88B72',
+        'light-on-tertiary-container': '#232425',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAF6F2',
+        'light-on-background': '#232425',
+        'light-surface': '#FAF6F2',
+        'light-surface-dim': '#EAE3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4EFE9',
+        'light-surface-container': '#EDE6DF',
+        'light-surface-container-high': '#E5DDD4',
+        'light-surface-container-highest': '#D9CFC4',
+        'light-on-surface': '#232425',
+        'light-surface-variant': '#E5DDD4',
+        'light-on-surface-variant': '#66625D',
+        'light-outline': '#756F69',
+        'light-outline-variant': '#EAE3DC',
+        'light-inverse-surface': '#282A2C',
+        'light-inverse-on-surface': '#FAF6F2',
+        'light-inverse-primary': '#E88B72',
+        'dark-primary': '#E88B72',
+        'dark-on-primary': '#232425',
+        'dark-primary-container': '#7A2E1E',
+        'dark-on-primary-container': '#F7E6E0',
+        'dark-secondary': '#E2C9A6',
+        'dark-on-secondary': '#2C2012',
+        'dark-secondary-container': '#4A3723',
+        'dark-on-secondary-container': '#F5EBD8',
+        'dark-tertiary': '#F2A691',
+        'dark-on-tertiary': '#232425',
+        'dark-tertiary-container': '#9E3E2A',
+        'dark-on-tertiary-container': '#F7E6E0',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#161514',
+        'dark-on-background': '#FAF6F2',
+        'dark-surface': '#161514',
+        'dark-surface-dim': '#100F0E',
+        'dark-surface-bright': '#2C2A28',
+        'dark-surface-container-lowest': '#1E1D1B',
+        'dark-surface-container-low': '#242220',
+        'dark-surface-container': '#2A2826',
+        'dark-surface-container-high': '#33302D',
+        'dark-surface-container-highest': '#3E3B38',
+        'dark-on-surface': '#FAF6F2',
+        'dark-surface-variant': '#3E3B38',
+        'dark-on-surface-variant': '#B8B1AA',
+        'dark-outline': '#9E9790',
+        'dark-outline-variant': '#383430',
+        'dark-inverse-surface': '#FAF6F2',
+        'dark-inverse-on-surface': '#232425',
+        'dark-inverse-primary': '#B94E38',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'progress-fill': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-fill': '50ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="mx-auto w-full max-w-[390px] min-h-screen flex flex-col justify-between bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface px-page-margin py-gutter-lg">
+
+    <!-- Top Action Bar -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../training-dashboard/TrainingDashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close summary" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:border-dark-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </a>
+
+      <span class="font-label text-label-md text-light-secondary dark:text-dark-secondary" data-design-text-token="label-md">Session Complete</span>
+
+      <button type="button" aria-label="Share workout summary" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:border-dark-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+      </button>
+    </header>
+
+    <!-- Main Summary Content -->
+    <main class="flex-1 flex flex-col gap-section py-gutter-xl">
+
+      <!-- Celebration Hero -->
+      <section aria-labelledby="complete-heading" class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="complete-heading" class="font-headline text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">
+            Day 1 Complete
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+            Full Body Reset · 14 of 14 required exercises finished
+          </p>
+        </div>
+      </section>
+
+      <!-- 3-Metric Session Summary -->
+      <section aria-label="Session metrics" class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <div class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">timer</span>
+          <span class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">18:24</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Duration</span>
+        </div>
+
+        <div class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[20px] text-light-tertiary dark:text-dark-tertiary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <span class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">240</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">kcal</span>
+        </div>
+
+        <div class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[20px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">check_circle</span>
+          <span class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">14</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Exercises</span>
+        </div>
+      </section>
+
+      <!-- Streak & Challenge Progress Card -->
+      <section aria-label="Streak and challenge progress" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">1-Day Streak</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Day 1 completed</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">1 / 30 days</span>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="100">
+          <div class="h-full w-[4%] rounded-full bg-light-secondary dark:bg-dark-secondary"></div>
+        </div>
+      </section>
+
+      <!-- Quick Effort Rating -->
+      <section aria-labelledby="effort-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="effort-heading" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+          How did that feel?
+        </h2>
+
+        <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="Workout effort rating">
+          <button type="button" role="radio" aria-checked="false" class="effort-btn py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface dark:bg-dark-surface-container-low dark:border-dark-outline-variant dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">Easy</button>
+          <button type="button" role="radio" aria-checked="true" class="effort-btn py-gutter-md rounded-md bg-light-secondary-container border-2 border-light-primary text-light-primary dark:bg-dark-secondary-container dark:border-dark-primary dark:text-dark-on-secondary-container font-label text-label-md transition-colors duration-state-change">Just Right</button>
+          <button type="button" role="radio" aria-checked="false" class="effort-btn py-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface dark:bg-dark-surface-container-low dark:border-dark-outline-variant dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">Hard</button>
+        </div>
+      </section>
+
+      <!-- Updated Weight & BMI Spectrum Card -->
+      <section aria-labelledby="log-weight-heading" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+        <!-- Weight Row -->
+        <div class="flex flex-col gap-gutter-sm">
+          <label for="post-weight-input" id="log-weight-heading" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Weight</label>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-baseline gap-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-xs flex-1">
+              <input id="post-weight-input" type="number" step="0.1" value="72.4" class="w-24 border-0 bg-transparent p-0 font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums focus:ring-0">
+              <span id="post-weight-unit" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">kg</span>
+            </div>
+
+            <div class="inline-flex rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-xs gap-gutter-xs border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Weight unit">
+              <button type="button" data-unit="kg" class="unit-btn px-gutter-md py-gutter-xs rounded-xs bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">KG</button>
+              <button type="button" data-unit="lb" class="unit-btn px-gutter-md py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">LB</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-light-outline-variant dark:border-dark-outline-variant">
+
+        <!-- BMI Spectrum Section -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">BMI(kg/m²)</span>
+            <a href="../settings-profile/MyProfile.html" aria-label="Edit height for BMI" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+            </a>
+          </div>
+
+          <!-- Floating BMI Value Pill + 5-Segment Spectrum -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-md relative">
+            <div id="bmi-marker" class="self-start ml-[34%] -translate-x-1/2 px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface text-light-inverse-on-surface dark:bg-dark-inverse-surface dark:text-dark-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+              <span id="post-bmi-value">23.4</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-gutter-xs h-2.5" aria-hidden="true">
+              <div class="rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+              <div class="rounded-full bg-light-secondary dark:bg-dark-secondary"></div>
+              <div class="rounded-full bg-light-primary dark:bg-dark-primary"></div>
+              <div class="rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container"></div>
+              <div class="rounded-full bg-light-error dark:bg-dark-error"></div>
+            </div>
+
+            <div class="flex items-center justify-between font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>15</span>
+              <span>18.5</span>
+              <span>25</span>
+              <span>30</span>
+              <span>35</span>
+              <span>40</span>
+            </div>
+          </div>
+
+          <!-- BMI Status Legend -->
+          <div class="flex items-center gap-gutter-sm">
+            <span id="post-bmi-dot" class="w-3 h-3 rounded-full bg-light-secondary dark:bg-dark-secondary shrink-0"></span>
+            <span id="post-bmi-status" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Healthy weight</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom CTA -->
+    <footer class="flex flex-col">
+      <a href="../reports-analytics/ReportsAnalytics.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change hover:bg-light-primary-container">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Next</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    const effortBtns = document.querySelectorAll('.effort-btn');
+    effortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        effortBtns.forEach((b) => {
+          const isSelected = b === btn;
+          b.setAttribute('aria-checked', String(isSelected));
+          b.classList.toggle('bg-light-secondary-container', isSelected);
+          b.classList.toggle('border-2', isSelected);
+          b.classList.toggle('border-light-primary', isSelected);
+          b.classList.toggle('text-light-primary', isSelected);
+          b.classList.toggle('bg-light-surface-container-lowest', !isSelected);
+          b.classList.toggle('border', !isSelected);
+          b.classList.toggle('border-light-outline-variant', !isSelected);
+          b.classList.toggle('text-light-on-surface', !isSelected);
+        });
+      });
+    });
+
+    const weightInput = document.getElementById('post-weight-input');
+    const unitLabel = document.getElementById('post-weight-unit');
+    const bmiValue = document.getElementById('post-bmi-value');
+    const bmiStatus = document.getElementById('post-bmi-status');
+    const unitBtns = document.querySelectorAll('.unit-btn');
+    let currentUnit = 'kg';
+
+    function updateBmi() {
+      if (!weightInput || !bmiValue || !bmiStatus) return;
+      const raw = parseFloat(weightInput.value);
+      if (Number.isNaN(raw) || raw <= 0) return;
+      const kg = currentUnit === 'kg' ? raw : raw * 0.453592;
+      const bmi = kg / (1.76 * 1.76);
+      bmiValue.textContent = bmi.toFixed(1);
+      bmiStatus.textContent = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Healthy weight' : bmi < 30 ? 'Overweight' : 'Obese';
+    }
+
+    if (weightInput) {
+      weightInput.addEventListener('input', updateBmi);
+    }
+
+    unitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextUnit = btn.getAttribute('data-unit');
+        if (!nextUnit || nextUnit === currentUnit) return;
+        currentUnit = nextUnit;
+        if (unitLabel) unitLabel.textContent = currentUnit;
+        if (weightInput && weightInput.value) {
+          const val = parseFloat(weightInput.value);
+          if (!Number.isNaN(val)) {
+            weightInput.value = (currentUnit === 'lb' ? val * 2.20462 : val / 2.20462).toFixed(1);
+          }
+        }
+        unitBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-light-primary', active);
+          b.classList.toggle('text-light-on-primary', active);
+          b.classList.toggle('text-light-on-surface-variant', !active);
+        });
+        updateBmi();
+      });
+    });
+  </script>
+
+
+
+</body></html>

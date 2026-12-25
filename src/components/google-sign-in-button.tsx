@@ -80,7 +80,7 @@ export default function GoogleSignInButton({
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={signIn} style={[styles.button, busy && styles.busy]}>
         {busy ? <ActivityIndicator color="#292B2D" /> : <>
           <Text style={styles.googleMark}>G</Text>
-          <Text style={styles.label}>Continue with Google</Text>
+          <Text style={styles.label}>Sign in with Google</Text>
         </>}
       </Pressable>
       {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
