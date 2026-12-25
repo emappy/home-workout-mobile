@@ -472,7 +472,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
   const currentPlanDay = remoteDayMatches ? remotePlanDay : localPlanDay;
   const mappedExercises: WorkoutExercise[] = (currentPlanDay?.exercises ?? []).map((item) => {
     const exercise = bodyweightExercises.find((entry) => entry.slug === item.exerciseSlug);
-    return [exercise?.name ?? item.exerciseSlug, item.coachingNote, toClock(item.durationSeconds ?? 40), exercise?.primaryMuscles.join(' · ') ?? '', item.exerciseSlug];
+    return [exercise?.name ?? item.exerciseSlug, item.coachingNote, toClock(item.durationSeconds ?? 40), exercise?.primaryMuscles.join(' · ') ?? '', item.exerciseSlug, item.repetitions ?? undefined];
   });
   const stitchDayOneExercises: WorkoutExercise[] = [
     ['Jumping Jacks', 'Full-body pulse raise', '00:40', '', 'jumping-jack'],
@@ -490,7 +490,8 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
     ['Standing Quad Stretch', '30s each side', '01:00', '', 'walking-knee-hugs'],
     ['Chest Opener Stretch', 'Deep recovery breathing', '00:40', '', 'supine-overhead-shoulder-flexion-test'],
   ];
-  const activeExercises: WorkoutExercise[] = program === 'Full Body Reset' && dayIndex === 1 ? stitchDayOneExercises : mappedExercises;
+  const useStitchDayOneFallback = program === 'Full Body Reset' && dayIndex === 1 && !remoteDayMatches;
+  const activeExercises: WorkoutExercise[] = useStitchDayOneFallback ? stitchDayOneExercises : mappedExercises;
   const challengeDaySections = (() => {
     const warmupSlugs = new Set(['jumping-jack', 'arm-circles-front-back', 'cat-camel']);
     const cooldownSlugs = new Set(['abdominals-stretch-variation-one', 'walking-knee-hugs', 'supine-overhead-shoulder-flexion-test']);
@@ -512,7 +513,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       const sectionSeconds = sectionExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0);
       return {
         title: `${index + 1}. ${section.title}`,
-        summary: program === 'Full Body Reset' && dayIndex === 1
+        summary: useStitchDayOneFallback
           ? ['3 min · 3 exercises', '12 min · 8 exercises', '3 min · 3 exercises'][index]
           : `${Math.max(1, Math.round(sectionSeconds / 60))} min · ${sectionExercises.length} exercises`,
         exercises: sectionExercises.map(([name, detail, duration, muscles, , repetitions]) => ({ name, detail, duration: repetitions ? `×${repetitions}` : duration, muscles })),
@@ -520,6 +521,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
     });
   })();
   const workoutDurationSeconds = activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0);
+  const workoutDurationMinutes = useStitchDayOneFallback ? 18 : Math.max(1, Math.round(workoutDurationSeconds / 60));
   const estimatedCalories = Math.max(1, Math.round(activeExercises.reduce((sum, item) => {
     const exercise = bodyweightExercises.find((entry) => entry.slug === item[4]);
     const met = Number(exercise?.met) || 4;
@@ -844,7 +846,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
             completedDays={completedDays}
             exerciseCount={activeExercises.length}
             nextExerciseName={activeExercises[completedExercises]?.[0] ?? activeExercises[0]?.[0] ?? 'Your next exercise'}
-            sessionMinutes={program === 'Full Body Reset' && dayIndex === 1 ? 18 : Math.max(1, Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60))}
+            sessionMinutes={workoutDurationMinutes}
             completedExercises={completedExercises}
             weekMinutes={weekMinutes}
             weekActivity={weekActivity}
@@ -884,7 +886,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
                 <PremiumLockedPreviewScreen
                   title={program}
                   phases={currentProgram.phases}
-                  durationMinutes={Math.max(1, Math.round(workoutDurationSeconds / 60))}
+                  durationMinutes={workoutDurationMinutes}
                   estimatedCalories={estimatedCalories}
                   exercises={activeExercises.map(([name, detail, duration]) => ({ name, detail, duration }))}
                   onUnlock={() => push('premium')}
@@ -901,7 +903,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
                 dayTitle={currentPlanDay.title}
                 phaseTitle={currentPlanDay.phaseTitle}
                 isRestDay={currentPlanDay.isRestDay}
-                durationMinutes={Math.max(1, Math.round(activeExercises.reduce((sum, item) => sum + toSeconds(item[2]), 0) / 60))}
+                durationMinutes={workoutDurationMinutes}
                 exerciseCount={activeExercises.length}
                 exercises={activeExercises.map(([name, detail, duration]) => ({ name, detail, duration }))}
                 onSelectDay={(day) => setSelectedDay(day)}
@@ -920,7 +922,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
             phaseTitle={currentPlanDay.phaseTitle}
             dayNumber={dayIndex}
             completedDays={activeProgress}
-            durationMinutes={program === 'Full Body Reset' && dayIndex === 1 ? 18 : Math.max(1, Math.round(workoutDurationSeconds / 60))}
+            durationMinutes={workoutDurationMinutes}
             estimatedCalories={estimatedCalories}
             sections={challengeDaySections}
             hasAccess={hasProgramAccess(currentProgram.slug)}
