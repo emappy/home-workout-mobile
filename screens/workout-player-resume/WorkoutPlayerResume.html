@@ -206,7 +206,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Prominent Rep / Timer Readout -->
       <section aria-label="Exercise target" class="flex flex-col items-center justify-center gap-gutter-md py-gutter-sm">
-        <span id="metric-display" class="font-mono text-[52px] leading-none font-bold tracking-tight text-light-on-surface dark:text-dark-on-surface tabular-nums">×15</span>
+        <div class="h-36 flex flex-col items-center justify-center">
+          <span id="metric-display" class="font-mono text-[52px] leading-none font-bold tracking-tight text-light-on-surface dark:text-dark-on-surface tabular-nums">×15</span>
+        </div>
 
         <button id="mode-toggle-btn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
           <span id="mode-toggle-label" class="font-label text-label-lg" data-design-text-token="label-lg">Reps</span>

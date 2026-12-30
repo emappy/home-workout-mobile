@@ -40,7 +40,7 @@ const initialAnswers: Answers = {
   birthYear: '1996',
   targetWeight: '68.0',
   level: 'Intermediate',
-  frequency: '',
+  frequency: '5 Days a Week',
 };
 
 function Choice({
@@ -49,12 +49,14 @@ function Choice({
   meta,
   selected,
   onPress,
+  fontsLoaded,
 }: {
   title: string;
   subtitle?: string;
   meta?: string;
   selected: boolean;
   onPress: () => void;
+  fontsLoaded: boolean;
 }) {
   return (
     <Pressable
@@ -64,14 +66,12 @@ function Choice({
       style={[styles.choice, selected && styles.choiceSelected]}>
       <View style={styles.choiceCopy}>
         <View style={styles.choiceTitleRow}>
-          <Text style={styles.choiceTitle}>{title}</Text>
-          {meta ? <Text style={[styles.choiceMeta, selected && styles.choiceMetaSelected]}>{meta}</Text> : null}
+          <Text style={[styles.choiceTitle, fontsLoaded && styles.fontSpaceSemiBold]}>{title}</Text>
+          {meta ? <Text style={[styles.choiceMeta, fontsLoaded && styles.fontMono, selected && styles.choiceMetaSelected]}>{meta}</Text> : null}
         </View>
-        {subtitle ? <Text style={styles.choiceSubtitle}>{subtitle}</Text> : null}
+        {subtitle ? <Text style={[styles.choiceSubtitle, fontsLoaded && styles.fontInter]}>{subtitle}</Text> : null}
       </View>
-      <View style={[styles.radio, selected && styles.radioSelected]}>
-        {selected ? <View style={styles.radioDot} /> : null}
-      </View>
+      {selected ? <View style={styles.choiceCheck}><AppIcon name="check" size={14} color="#FFFFFF" /></View> : <View style={styles.choiceRadio} />}
     </Pressable>
   );
 }
@@ -80,14 +80,18 @@ function GoalChoice({
   title,
   detail,
   icon,
+  iconColor,
   selected,
   onPress,
+  fontsLoaded,
 }: {
   title: string;
   detail: string;
   icon: AppIconName;
+  iconColor: string;
   selected: boolean;
   onPress: () => void;
+  fontsLoaded: boolean;
 }) {
   return (
     <Pressable
@@ -96,15 +100,13 @@ function GoalChoice({
       onPress={onPress}
       style={[styles.goalChoice, selected && styles.goalChoiceSelected]}>
       <View style={[styles.goalIconTile, selected && styles.goalIconTileSelected]}>
-        <AppIcon name={icon} size={21} color={selected ? '#FFFFFF' : ACCENT} />
+        <AppIcon name={icon} size={22} color={selected ? '#FFFFFF' : iconColor} />
       </View>
       <View style={styles.choiceCopy}>
-        <Text style={styles.choiceTitle}>{title}</Text>
-        <Text style={styles.choiceSubtitle}>{detail}</Text>
+        <Text style={[styles.goalChoiceTitle, fontsLoaded && styles.fontSpaceSemiBold]}>{title}</Text>
+        <Text style={[styles.choiceSubtitle, fontsLoaded && styles.fontInter]}>{detail}</Text>
       </View>
-      <View style={[styles.radio, selected && styles.radioSelected]}>
-        {selected ? <View style={styles.radioDot} /> : null}
-      </View>
+      {selected ? <View style={styles.goalCheck}><AppIcon name="check" size={14} color="#FFFFFF" /></View> : <View style={styles.choiceRadio} />}
     </Pressable>
   );
 }
@@ -232,7 +234,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
   const [heightFeet, setHeightFeet] = useState(String(Math.floor(Number(initialAnswers.height) / 30.48)));
   const [heightInches, setHeightInches] = useState(String(Math.round((Number(initialAnswers.height) / 2.54) % 12)));
   const [weightPounds, setWeightPounds] = useState((Number(initialAnswers.weight) * 2.20462).toFixed(1));
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Friday', 'Saturday']);
   const [customFrequencyOpen, setCustomFrequencyOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -250,7 +252,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
     const currentWeightKg = Number(answers.weight);
     const targetWeightKg = Number(answers.targetWeight);
     const birthYear = Number(answers.birthYear);
-    const workoutsPerWeek = workoutsPerWeekFromFrequency(answers.frequency);
+    const workoutsPerWeek = workoutsPerWeekFromFrequency(answers.frequency) || selectedDays.length;
     const { error } = await supabase.from('profiles').upsert({
       id: user.id,
       display_name: savedAnswers.accountName,
@@ -296,8 +298,6 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
       ? selectedDays.filter((selectedDay) => selectedDay !== day)
       : [...selectedDays, day];
     setSelectedDays(nextDays);
-    setCustomFrequencyOpen(true);
-    update('frequency', nextDays.length ? `Custom · ${nextDays.join(', ')}` : '');
   };
 
   const canContinue = () => {
@@ -311,7 +311,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
     }
     if (step === 4) return Number(answers.targetWeight) > 0 && Number(answers.targetWeight) <= 500;
     if (step === 5) return Boolean(answers.level);
-    return Boolean(answers.frequency);
+    return Boolean(answers.frequency) || selectedDays.length > 0;
   };
 
   const goNext = () => {
@@ -340,7 +340,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
     const currentWeightKg = Number(answers.weight);
     const targetWeightKg = Number(answers.targetWeight);
     const birthYear = Number(answers.birthYear);
-    const workoutsPerWeek = workoutsPerWeekFromFrequency(answers.frequency);
+    const workoutsPerWeek = workoutsPerWeekFromFrequency(answers.frequency) || selectedDays.length;
     if (
       !Number.isFinite(heightCm) || heightCm <= 0 ||
       !Number.isFinite(currentWeightKg) || currentWeightKg <= 0 ||
@@ -402,6 +402,9 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
     if (step > 1) setStep((current) => current - 1);
   };
 
+  const isAccountStep = !complete && step === TOTAL_STEPS + 1;
+  const isOnboardingChoiceStep = !complete && step > 1 && step <= TOTAL_STEPS;
+
   if (signInOpen) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -433,7 +436,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
             'Tell us your gender',
             'What is your main fitness goal?',
             'Your height, weight & birth year',
-            'What’s your target weight?',
+            "What's your target weight?",
             'What is your fitness level?',
             'How often would you like to work out?',
           ][step - 1];
@@ -450,7 +453,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
             'This helps us personalize your training and workout intensity.',
             'Saved to your profile preferences to help track your personal fitness focus.',
             'Used to calculate your BMI and personalize daily calorie burn estimates.',
-            'Set a realistic goal. We’ll pace your 30-day workouts to help you reach it steadily.',
+            "Set a realistic goal. We'll pace your 30-day workouts to help you reach it steadily.",
             'This sets your starting reps, rest timers, and daily 30-day challenge progression.',
             '',
           ][step - 1];
@@ -462,40 +465,35 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
   const bmi = heightMeters > 0 ? currentWeight / (heightMeters * heightMeters) : 0;
   const bmiStatus = bmi <= 0 ? 'Enter height and weight' : bmi < 18.5 ? 'Below healthy range' : bmi <= 24.9 ? 'Healthy range' : 'Above healthy range';
   const age = Math.max(0, new Date().getFullYear() - Number(answers.birthYear));
-  const estimatedWeeks = Math.max(1, Math.round(Math.abs(weightDelta) / 0.5));
+  const estimatedWeeks = Math.max(1, Math.floor(Math.abs(weightDelta) / 0.5));
 
   return (
-    <SafeAreaView style={[styles.safeArea, step === 1 && !complete && styles.genderSafeArea]}>
+    <SafeAreaView style={[styles.safeArea, step !== 1 && styles.onboardingFrame]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}>
-        <View style={[styles.topBar, step === 1 && !complete && styles.genderTopBar]}>
+        <View style={[styles.topBar, step === 1 && !complete && styles.genderTopBar, isOnboardingChoiceStep && styles.onboardingStepTopBar, isAccountStep && styles.accountTopBar]}>
           {step > 1 && (
-            <Pressable accessibilityRole="button" onPress={goBack} style={styles.backButton}>
-              <Text style={styles.backText}>‹</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goBack} style={[styles.backButton, (isOnboardingChoiceStep || isAccountStep) && styles.accountBackButton]}>
+              <AppIcon name="arrowBack" size={20} color={INK} />
             </Pressable>
           )}
-          {step === 1 && !complete ? (
+          {isAccountStep ? <Text style={[styles.accountStepLabel, fontsLoaded && styles.fontMono]}>Final Step</Text> : isOnboardingChoiceStep ? <Text style={[styles.accountStepLabel, fontsLoaded && styles.fontMono]}>Step {step} of {TOTAL_STEPS}</Text> : step === 1 && !complete ? (
             <Text style={styles.genderStepLabel}><Text style={styles.genderStepNumber}>01 </Text>GOAL</Text>
           ) : <Text style={styles.brand}>HOME<Text style={styles.brandAccent}>WORKOUT</Text></Text>}
-          {step !== 1 || complete ? <Text style={styles.stepLabel}>
+          {isAccountStep || isOnboardingChoiceStep ? <View style={styles.accountHeaderSpacer} /> : step !== 1 || complete ? <Text style={styles.stepLabel}>
               {complete ? 'YOUR PLANS' : step === TOTAL_STEPS + 1 ? 'FINAL' : `Step ${step} of ${TOTAL_STEPS}`}
           </Text> : null}
         </View>
 
-        {!complete && step <= TOTAL_STEPS && (
-        <View style={[styles.progressTrack, step === 1 && !complete && styles.genderTopProgressTrack]}>
-            <View style={[styles.progressFill, { width: `${(step / TOTAL_STEPS) * 100}%` }]} />
-          </View>
-        )}
-
         <ScrollView
-          contentContainerStyle={[styles.scrollContent, step === 1 && !complete && styles.genderScrollContent]}
+          style={isAccountStep ? styles.accountScroll : undefined}
+          contentContainerStyle={[styles.scrollContent, step === 1 && !complete && styles.genderScrollContent, isOnboardingChoiceStep && styles.onboardingStepScrollContent, step === TOTAL_STEPS && styles.frequencyScrollContent, isAccountStep && styles.accountScrollContent]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View style={[styles.headingBlock, step === 1 && !complete && styles.genderHeadingBlock]}>
-            {complete || step === TOTAL_STEPS + 1 ? <Text style={styles.eyebrow}>
-              {complete ? 'YOUR 30-DAY RESET IS READY' : step === TOTAL_STEPS + 1 ? 'FINAL STEP' : 'YOUR 30-DAY RESET'}
+          <View style={[styles.headingBlock, step === 1 && !complete && styles.genderHeadingBlock, isAccountStep && styles.accountHeadingBlock]}>
+            {complete || (step === TOTAL_STEPS + 1 && !isAccountStep) ? <Text style={styles.eyebrow}>
+              {complete ? 'YOUR 30-DAY RESET IS READY' : 'FINAL STEP'}
             </Text> : null}
             <Text style={[styles.heading, fontsLoaded && styles.fontSpaceBold, step === 1 && !complete && styles.genderHeading]}>{title}</Text>
             {step === 1 && !complete ? (
@@ -527,12 +525,12 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
           ) : step === 2 ? (
             <View style={styles.options}>
               {([
-                { title: 'Build Muscle', detail: 'Strength & bodyweight hypertrophy', icon: 'strength' },
-                { title: 'Lose Weight', detail: 'High-burn HIIT & metabolic conditioning', icon: 'fire' },
-                { title: 'Full Body Fitness', detail: 'Balanced strength, cardio & mobility', icon: 'workout' },
-                { title: 'Core & Abs', detail: 'Posture, stability & core endurance', icon: 'core' },
-              ] as const).map(({ title: goal, detail, icon }) => (
-                <GoalChoice key={goal} title={goal} detail={detail} icon={icon} selected={answers.goal === goal} onPress={() => update('goal', goal)} />
+                { title: 'Build Muscle', detail: 'Strength & bodyweight hypertrophy', icon: 'strength', iconColor: '#B54B34' },
+                { title: 'Lose Weight', detail: 'High-burn HIIT & metabolic conditioning', icon: 'fire', iconColor: '#B54B34' },
+                { title: 'Full Body Fitness', detail: 'Balanced strength, cardio & mobility', icon: 'accessibility', iconColor: ACCENT },
+                { title: 'Core & Abs', detail: 'Posture, stability & core endurance', icon: 'mobility', iconColor: '#7C5D3B' },
+              ] as const).map(({ title: goal, detail, icon, iconColor }) => (
+                <GoalChoice key={goal} title={goal} detail={detail} icon={icon} iconColor={iconColor} fontsLoaded={fontsLoaded} selected={answers.goal === goal} onPress={() => update('goal', goal)} />
               ))}
             </View>
           ) : step === 3 ? (
@@ -553,10 +551,10 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
                 ))}
               </View>
               <View style={styles.measurementStack}>
-                <MeasurementCard icon="person" title="Height" detail={measurementUnits === 'metric' ? 'Centimeters (cm)' : 'Feet & inches'}>
+                <MeasurementCard icon="height" title="Height" detail={measurementUnits === 'metric' ? 'Centimeters (cm)' : 'Feet & inches'}>
                   {measurementUnits === 'metric' ? (
-                    <View style={styles.measureValueBox}>
-                      <TextInput accessibilityLabel="Height in centimeters" keyboardType="numeric" value={answers.height} onChangeText={(value) => update('height', value)} style={styles.measureInput} />
+                    <View style={styles.measureValueRow}>
+                      <TextInput accessibilityLabel="Height in centimeters" keyboardType="numeric" value={answers.height} onChangeText={(value) => update('height', value)} style={[styles.measureInput, styles.measureNumberBox]} />
                       <Text style={styles.measureUnit}>cm</Text>
                     </View>
                   ) : (
@@ -568,8 +566,8 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
                     </View>
                   )}
                 </MeasurementCard>
-                <MeasurementCard icon="chart" title="Weight" detail={measurementUnits === 'metric' ? 'Kilograms (kg)' : 'Pounds (lbs)'}>
-                  <View style={styles.measureValueBox}>
+                <MeasurementCard icon="monitorWeight" title="Weight" detail={measurementUnits === 'metric' ? 'Kilograms (kg)' : 'Pounds (lbs)'}>
+                  <View style={styles.measureValueRow}>
                     <TextInput
                       accessibilityLabel={measurementUnits === 'metric' ? 'Weight in kilograms' : 'Weight in pounds'}
                       keyboardType="decimal-pad"
@@ -578,15 +576,13 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
                         if (measurementUnits === 'metric') update('weight', value);
                         else { setWeightPounds(value); update('weight', (Number(value) / 2.20462).toFixed(1)); }
                       }}
-                      style={styles.measureInput}
+                      style={[styles.measureInput, styles.measureNumberBox]}
                     />
                     <Text style={styles.measureUnit}>{measurementUnits === 'metric' ? 'kg' : 'lbs'}</Text>
                   </View>
                 </MeasurementCard>
-                <MeasurementCard icon="timer" title="Birth Year" detail={`Age ${age}`}>
-                  <View style={styles.measureValueBox}>
-                    <TextInput accessibilityLabel="Birth year" keyboardType="numeric" value={answers.birthYear} onChangeText={(value) => update('birthYear', value)} style={styles.measureInput} />
-                  </View>
+                <MeasurementCard icon="cake" title="Birth Year" detail={`Age ${age}`}>
+                  <TextInput accessibilityLabel="Birth year" keyboardType="numeric" value={answers.birthYear} onChangeText={(value) => update('birthYear', value)} style={[styles.measureInput, styles.measureNumberBox, styles.measureNumberBoxWide]} />
                 </MeasurementCard>
               </View>
               <View style={styles.bmiSummary}>
@@ -600,14 +596,17 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
           ) : step === 4 ? (
             <View style={styles.targetWeightContent}>
               <View style={styles.targetWeightCard}>
-                <Text style={styles.currentWeightLabel}>CURRENT: {currentWeight.toFixed(1)} KG</Text>
+                <View style={styles.currentWeightRow}>
+                  <Text style={styles.currentWeightLabel}>Current:</Text>
+                  <Text style={[styles.currentWeightValue, fontsLoaded && styles.fontMono]}>{currentWeight.toFixed(1)} kg</Text>
+                </View>
                 <View style={styles.targetValueRow}>
                   <TextInput accessibilityLabel="Target weight in kilograms" keyboardType="decimal-pad" value={answers.targetWeight} onChangeText={(value) => update('targetWeight', value)} style={styles.targetWeightInput} />
                   <Text style={styles.targetWeightUnit}>kg</Text>
                 </View>
                 <View style={styles.goalDeltaPill}>
-                  <AppIcon name="chart" size={16} color="#6D5332" />
-                  <Text style={styles.goalDeltaText}>{targetWeight > 0 ? `${weightDelta > 0 ? '+' : ''}${weightDelta.toFixed(1)} kg goal` : 'Set a target weight'}</Text>
+                  <AppIcon name="trendingDown" size={16} color="#4A3723" />
+                  <Text style={[styles.goalDeltaText, fontsLoaded && styles.fontMono]}>{targetWeight > 0 ? `${weightDelta > 0 ? '+' : ''}${weightDelta.toFixed(1)} kg goal` : 'Set a target weight'}</Text>
                 </View>
               </View>
               <View style={styles.pacingCard}>
@@ -625,7 +624,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
                 { title: 'Intermediate', meta: '15–25 min', detail: 'Exercise 2–4× per week. Balanced volume, 20s rest, progressive challenges.' },
                 { title: 'Advanced', meta: '25–35 min', detail: 'Consistent athlete. High rep density, minimal rest, and intense finishers.' },
               ]).map(({ title: level, meta, detail }) => (
-                <Choice key={level} title={level} meta={meta} subtitle={detail} selected={answers.level === level} onPress={() => update('level', level)} />
+                <Choice key={level} title={level} meta={meta} subtitle={detail} fontsLoaded={fontsLoaded} selected={answers.level === level} onPress={() => update('level', level)} />
               ))}
             </View>
           ) : step === 6 ? (
@@ -641,11 +640,9 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
                       onPress={() => {
                         if (item === 'More Options') {
                           setCustomFrequencyOpen(true);
-                          setSelectedDays([]);
                           update('frequency', '');
                         } else {
                           setCustomFrequencyOpen(false);
-                          setSelectedDays([]);
                           update('frequency', item);
                         }
                       }}
@@ -657,45 +654,35 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
               </View>
               <Text style={styles.daySectionTitle}>Or pick specific days of the week</Text>
               <View style={styles.specificDaysGrid} accessibilityRole="group" accessibilityLabel="Specific workout days">
-                {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((day) => {
+                    {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((day) => {
                   const selected = selectedDays.includes(day);
                   return (
                     <Pressable key={day} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} onPress={() => toggleWorkoutDay(day)} style={[styles.specificDayCard, selected && styles.specificDayCardSelected]}>
-                      <Text style={[styles.specificDayText, selected && styles.specificDayTextSelected]}>{day}</Text>
-                      <View style={[styles.specificDayCheck, selected && styles.specificDayCheckSelected]}>{selected ? <Text style={styles.specificDayCheckText}>✓</Text> : null}</View>
+                          <Text style={[styles.specificDayText, fontsLoaded && styles.fontInterSemiBold, selected && styles.specificDayTextSelected]}>{day}</Text>
                     </Pressable>
                   );
                 })}
               </View>
             </View>
-          ) : (
-            <View style={styles.options}>
+          ) : isAccountStep ? (
+            <View style={styles.accountForm}>
               {saveFailed ? <View style={styles.saveErrorPanel}>
-                <View style={styles.saveErrorIcon}><AppIcon name="close" size={19} color="#BA1A1A" /></View>
-                <Text style={styles.saveErrorTitle}>Couldn't save your account & answers</Text>
-                <Text style={styles.saveErrorCopy}>Your 6 questionnaire answers are safely kept on this device. Retry saving to enter your training dashboard.</Text>
+                <View style={styles.saveErrorIcon}><AppIcon name="error" size={22} color="#BA1A1A" /></View>
+                <View style={styles.saveErrorCopyWrap}>
+                  <Text style={styles.saveErrorTitle}>Couldn't save your account & answers</Text>
+                  <Text style={styles.saveErrorCopy}>Your 6 questionnaire answers are safely kept on this device. Retry saving to enter your training dashboard.</Text>
+                </View>
               </View> : null}
-              <View style={styles.formCard}>
+              <View style={styles.accountFields}>
                 <Field label="Full Name" value={name} onChangeText={setName} placeholder="Your name" />
                 <Field label="Email Address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
                 <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />
               </View>
-              <View style={styles.separator}><View style={styles.separatorLine} /><Text style={styles.separatorText}>or</Text><View style={styles.separatorLine} /></View>
-              <GoogleSignInButton onSignedIn={saveWithGoogle} />
-              {saveFailed ? <Pressable accessibilityRole="button" onPress={() => { setSaveFailed(false); setFormError(''); }} style={styles.previewLink}><Text style={styles.previewText}>Edit Account Details</Text></Pressable> : null}
             </View>
-          )}
-
-          {formError && step !== 1 ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
-
-          {!complete && step === TOTAL_STEPS + 1 ? (
-            <>
-              <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving} onPress={saveProfile} style={[styles.primaryButton, saving && { opacity: 0.65 }]}>
-                <Text style={styles.primaryButtonText}>{saving ? 'Creating account…' : saveFailed ? 'Retry' : 'Create Account'}</Text>
-                <Text style={styles.primaryArrow}>{saving ? '' : '→'}</Text>
-              </Pressable>
-            </>
           ) : null}
+
+          {formError && step !== 1 && !isAccountStep ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
+          {formError && isAccountStep && !saveFailed ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
 
           {complete ? (
             <>
@@ -710,11 +697,23 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
           ) : null}
           <View style={{ height: 22 }} />
         </ScrollView>
+        {isAccountStep ? (
+          <View style={styles.accountFooter}>
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving} onPress={saveProfile} style={[styles.accountCreateButton, saving && { opacity: 0.65 }]}>
+              {saveFailed && !saving ? <AppIcon name="refresh" size={18} color="#FFFFFF" /> : null}
+              <Text style={styles.accountCreateText}>{saving ? 'Creating account…' : saveFailed ? 'Retry Save' : 'Create Account'}</Text>
+              {!saving && !saveFailed ? <AppIcon name="arrow" size={18} color="#FFFFFF" /> : null}
+            </Pressable>
+            <View style={styles.accountSeparator}><View style={styles.separatorLine} /><Text style={styles.accountSeparatorText}>or</Text><View style={styles.separatorLine} /></View>
+            <GoogleSignInButton onSignedIn={saveWithGoogle} variant="onboarding" />
+            {saveFailed ? <Pressable accessibilityRole="button" onPress={() => { setSaveFailed(false); setFormError(''); }} style={styles.accountEditButton}><Text style={styles.accountEditText}>Edit Account Details</Text></Pressable> : null}
+          </View>
+        ) : null}
         {!complete && step <= TOTAL_STEPS ? (
-          <View style={styles.genderFooter}>
-            <View style={styles.genderSegments} accessibilityLabel={`Onboarding step ${step} of ${TOTAL_STEPS}`}>
+          <View style={[styles.genderFooter, isOnboardingChoiceStep && styles.onboardingFooter]}>
+            <View style={[styles.genderSegments, isOnboardingChoiceStep && styles.onboardingSegments]} accessibilityLabel={`Onboarding step ${step} of ${TOTAL_STEPS}`}>
               {Array.from({ length: TOTAL_STEPS }, (_, index) => (
-                <View key={index} style={[styles.genderSegment, index < step && styles.genderSegmentActive]} />
+                <View key={index} style={[styles.genderSegment, isOnboardingChoiceStep && styles.onboardingSegment, index < step && styles.genderSegmentActive]} />
               ))}
             </View>
             {formError ? <Text accessibilityRole="alert" style={styles.genderFormError}>{formError}</Text> : null}
@@ -723,8 +722,8 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
               accessibilityState={{ disabled: !canContinue() }}
               disabled={!canContinue()}
               onPress={goNext}
-              style={[styles.genderNextButton, !canContinue() && styles.genderNextDisabled]}>
-              <Text style={styles.genderNextText}>{step === 1 ? 'Next' : step === TOTAL_STEPS ? 'Continue to Create Account' : 'Continue'}</Text>
+              style={[isOnboardingChoiceStep ? styles.onboardingNextButton : styles.genderNextButton, !canContinue() && styles.genderNextDisabled]}>
+              <Text style={isOnboardingChoiceStep ? styles.onboardingNextText : styles.genderNextText}>{step === 1 ? 'Next' : step === TOTAL_STEPS ? 'Continue to Create Account' : 'Continue'}</Text>
               {step > 1 ? <AppIcon name="arrow" size={18} color="#FFFFFF" /> : null}
             </Pressable>
             {step === 1 ? <Pressable
@@ -746,6 +745,7 @@ function OnboardingFlow({ onComplete }: { onComplete: (profile: Answers, showPre
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: BACKGROUND },
+  onboardingFrame: { width: '100%', maxWidth: 390, alignSelf: 'center', paddingTop: 16, paddingBottom: 16 },
   genderSafeArea: { backgroundColor: BACKGROUND },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   launchScreen: { flex: 1, maxWidth: 390, width: '100%', alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 24, backgroundColor: SURFACE, justifyContent: 'space-between' },
@@ -763,6 +763,11 @@ const styles = StyleSheet.create({
   launchVersion: { color: MUTED, fontSize: 12, lineHeight: 16, letterSpacing: 0, textAlign: 'center' },
   topBar: { height: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
   genderTopBar: { height: 26 },
+  onboardingStepTopBar: { height: 36, justifyContent: 'center', paddingHorizontal: 16 },
+  accountTopBar: { height: 36, justifyContent: 'center', paddingHorizontal: 16 },
+  accountBackButton: { left: 16, width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE },
+  accountStepLabel: { color: MUTED, fontSize: 12, lineHeight: 16, textTransform: 'capitalize' },
+  accountHeaderSpacer: { position: 'absolute', right: 16, width: 38, height: 38 },
   genderStepLabel: { color: INK, fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
   genderStepNumber: { color: ACCENT, fontWeight: '800' },
   backButton: { position: 'absolute', left: 18, width: 38, height: 38, borderRadius: 19, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
@@ -770,10 +775,21 @@ const styles = StyleSheet.create({
   brand: { color: INK, fontSize: 12, fontWeight: '900', letterSpacing: 1.7 },
   brandAccent: { color: ACCENT },
   stepLabel: { position: 'absolute', right: 22, color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  progressTrack: { height: 3, backgroundColor: '#EEE6DD', marginHorizontal: 22, borderRadius: 2, overflow: 'hidden' },
-  genderTopProgressTrack: { marginHorizontal: 42, backgroundColor: '#E5DED6' },
-  progressFill: { height: 3, backgroundColor: ACCENT, borderRadius: 2 },
   scrollContent: { paddingHorizontal: 22, paddingTop: 27, paddingBottom: 18 },
+  accountScroll: { flex: 1 },
+  accountScrollContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 24, paddingBottom: 16 },
+  onboardingStepScrollContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 24, paddingBottom: 16 },
+  frequencyScrollContent: { paddingTop: 16 },
+  accountHeadingBlock: { marginBottom: 24 },
+  accountForm: { gap: 12 },
+  accountFields: { gap: 12 },
+  accountFooter: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0, gap: 8 },
+  accountCreateButton: { minHeight: 42, borderRadius: 999, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  accountCreateText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, fontWeight: '600', fontFamily: 'InterSemiBold' },
+  accountSeparator: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  accountSeparatorText: { color: INK, fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  accountEditButton: { minHeight: 22, alignItems: 'center', justifyContent: 'center' },
+  accountEditText: { color: MUTED, fontSize: 12, lineHeight: 14, fontWeight: '600' },
   genderScrollContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 4 },
   headingBlock: { marginBottom: 22 },
   genderHeadingBlock: { marginBottom: 0 },
@@ -797,26 +813,30 @@ const styles = StyleSheet.create({
   eyebrow: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1.8, marginBottom: 10 },
   heading: { color: INK, fontSize: 28, lineHeight: 32, fontWeight: '700', letterSpacing: -0.25 },
   subtitle: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 9 },
-  options: { gap: 10 },
-  choice: { minHeight: 68, borderRadius: 19, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingVertical: 15, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  choiceSelected: { backgroundColor: '#F7E6E0', borderColor: ACCENT, borderWidth: 1.5 },
-  choiceTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  options: { gap: 12 },
+  choice: { minHeight: 76, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  choiceSelected: { backgroundColor: SURFACE, borderColor: ACCENT, borderWidth: 2 },
+  choiceTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   choiceCopy: { flex: 1, paddingRight: 12 },
-  choiceTitle: { color: INK, fontWeight: '700', fontSize: 15 },
-  choiceMeta: { color: MUTED, fontSize: 11, fontWeight: '600' },
+  choiceTitle: { color: INK, fontWeight: '600', fontSize: 18, lineHeight: 22, fontFamily: 'SpaceGroteskSemiBold' },
+  choiceMeta: { color: MUTED, fontSize: 12, lineHeight: 16, fontFamily: 'JetBrainsMonoSemiBold' },
   choiceMetaSelected: { color: ACCENT },
-  choiceSubtitle: { color: MUTED, fontSize: 12, lineHeight: 17, marginTop: 4 },
-  goalChoice: { minHeight: 78, borderRadius: 17, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  goalChoiceSelected: { backgroundColor: '#FFF9F6', borderColor: ACCENT, borderWidth: 1.5 },
-  goalIconTile: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' },
+  choiceSubtitle: { color: MUTED, fontSize: 12, lineHeight: 16, marginTop: 4, fontFamily: 'InterRegular' },
+  goalChoice: { minHeight: 76, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  goalChoiceSelected: { backgroundColor: SURFACE, borderColor: ACCENT, borderWidth: 2 },
+  goalChoiceTitle: { color: INK, fontWeight: '600', fontSize: 16, lineHeight: 22, fontFamily: 'SpaceGroteskSemiBold' },
+  goalIconTile: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' },
   goalIconTileSelected: { backgroundColor: ACCENT },
-  radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.5, borderColor: '#C9C1B8', alignItems: 'center', justifyContent: 'center' },
-  radioSelected: { borderColor: ACCENT },
-  radioDot: { height: 11, width: 11, borderRadius: 6, backgroundColor: ACCENT },
+  choiceRadio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: '#EAE3DC', alignItems: 'center', justifyContent: 'center' },
+  choiceCheck: { width: 22, height: 22, borderRadius: 11, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
+  goalCheck: { width: 22, height: 22, borderRadius: 11, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
   primaryButton: { minHeight: 58, paddingHorizontal: 20, borderRadius: 17, backgroundColor: '#AE4631', marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  onboardingNextButton: { minHeight: 54, borderRadius: 27, backgroundColor: ACCENT },
+  onboardingFooter: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 0, gap: 12 },
+  onboardingSegments: { marginBottom: 0 },
+  onboardingSegment: { height: 6 },
+  onboardingNextButton: { minHeight: 42, borderRadius: 999, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   onboardingNextDisabled: { backgroundColor: '#D6CFC9' },
-  onboardingNextText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  onboardingNextText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, fontWeight: '600', letterSpacing: 0.1 },
   onboardingNextArrow: { color: '#FFFFFF' },
   primaryButtonText: { color: INK, fontSize: 15, fontWeight: '800', flexShrink: 1 },
   primaryArrow: { color: INK, fontSize: 22, fontWeight: '700', marginLeft: 12 },
@@ -826,44 +846,47 @@ const styles = StyleSheet.create({
   fontInterSemiBold: { fontFamily: 'InterSemiBold' },
   fontMono: { fontFamily: 'JetBrainsMonoSemiBold' },
   formCard: { borderRadius: 20, padding: 18, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, gap: 14 },
-  saveErrorPanel: { alignItems: 'center', padding: 16, borderRadius: 12, backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#FECACA', gap: 8 },
-  saveErrorIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  saveErrorTitle: { color: '#991B1B', textAlign: 'center', fontSize: 16, fontWeight: '700' },
-  saveErrorCopy: { color: '#7F1D1D', textAlign: 'center', fontSize: 12, lineHeight: 17 },
+  saveErrorPanel: { padding: 12, borderRadius: 8, backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#FECACA', flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  saveErrorIcon: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  saveErrorCopyWrap: { flex: 1, gap: 4 },
+  saveErrorTitle: { color: '#991B1B', fontSize: 16, lineHeight: 22, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' },
+  saveErrorCopy: { color: '#7F1D1D', fontSize: 12, lineHeight: 16, fontFamily: 'InterRegular' },
   bodyMetricsContent: { gap: 12 },
-  unitSwitcher: { alignSelf: 'flex-start', flexDirection: 'row', gap: 3, padding: 3, borderRadius: 12, backgroundColor: '#F0EBE5', borderWidth: 1, borderColor: LINE },
-  unitChoice: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 9 },
+  unitSwitcher: { alignSelf: 'flex-start', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 8, backgroundColor: '#F4EFE9', borderWidth: 1, borderColor: LINE },
+  unitChoice: { minHeight: 30, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 6 },
   unitChoiceSelected: { backgroundColor: ACCENT },
-  unitChoiceText: { color: MUTED, fontSize: 10, fontWeight: '700' },
+  unitChoiceText: { color: MUTED, fontSize: 12, lineHeight: 14, fontWeight: '600', fontFamily: 'InterSemiBold' },
   unitChoiceTextSelected: { color: '#FFFFFF' },
-  measurementStack: { gap: 9 },
-  measurementCard: { minHeight: 80, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  measurementIdentity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  measurementIconTile: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' },
+  measurementStack: { gap: 12 },
+  measurementCard: { minHeight: 78, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 16, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  measurementIdentity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  measurementIconTile: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' },
   measurementCopy: { flexShrink: 1 },
-  measurementTitle: { color: INK, fontSize: 14, fontWeight: '700' },
-  measurementDetail: { color: MUTED, fontSize: 10, lineHeight: 14, marginTop: 2 },
+  measurementTitle: { color: INK, fontSize: 16, lineHeight: 22, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' },
+  measurementDetail: { color: MUTED, fontSize: 12, lineHeight: 16, marginTop: 0, fontFamily: 'InterRegular' },
   measurementInputWrap: { alignItems: 'flex-end', justifyContent: 'center' },
-  measureValueBox: { height: 42, minWidth: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 8, borderRadius: 10, backgroundColor: '#F7F4F0', borderWidth: 1, borderColor: LINE },
-  measureInput: { minWidth: 40, maxWidth: 62, paddingVertical: 0, paddingHorizontal: 0, color: INK, fontSize: 16, fontWeight: '700', textAlign: 'right' },
-  measureUnit: { color: MUTED, fontSize: 11, fontWeight: '600', marginLeft: 3 },
+  measureValueRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  measureNumberBox: { width: 80, height: 40, borderRadius: 4, borderWidth: 1, borderColor: LINE, backgroundColor: '#F4EFE9' },
+  measureNumberBoxWide: { width: 96 },
+  measureInput: { paddingVertical: 0, paddingHorizontal: 8, color: INK, fontSize: 24, lineHeight: 28, fontWeight: '700', fontFamily: 'JetBrainsMonoSemiBold', textAlign: 'right', fontVariant: ['tabular-nums'] },
+  measureUnit: { color: MUTED, fontSize: 12, lineHeight: 16, fontWeight: '600', fontFamily: 'InterSemiBold' },
   imperialHeightRow: { height: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#F7F4F0', borderWidth: 1, borderColor: LINE },
   imperialInput: { width: 28, paddingVertical: 0, paddingHorizontal: 0, color: INK, fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  bmiSummary: { minHeight: 65, borderRadius: 15, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: '#F4EFE9', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bmiSummary: { minHeight: 58, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 16, backgroundColor: '#F5EBD8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bmiCopy: { gap: 3 },
-  bmiTitle: { color: INK, fontSize: 12, fontWeight: '700' },
-  bmiDetail: { color: MUTED, fontSize: 10 },
-  bmiValue: { color: INK, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  bmiTitle: { color: '#4A3723', fontSize: 12, lineHeight: 14, fontWeight: '600', fontFamily: 'InterSemiBold' },
+  bmiDetail: { color: '#4A3723', fontSize: 12, lineHeight: 16, fontFamily: 'InterRegular' },
+  bmiValue: { color: '#4A3723', fontSize: 24, lineHeight: 28, fontWeight: '700', fontFamily: 'JetBrainsMonoSemiBold', fontVariant: ['tabular-nums'] },
   unitPill: { alignSelf: 'flex-start', backgroundColor: PALE, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12 },
   unitText: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   twoFields: { flexDirection: 'row', gap: 12 },
   halfField: { flex: 1 },
-  fieldWrap: { gap: 7 },
+  fieldWrap: { gap: 4 },
   passwordField: { position: 'relative', justifyContent: 'center' },
   passwordInput: { paddingRight: 48 },
   passwordToggle: { position: 'absolute', right: 13, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', width: 28 },
   fieldLabel: { color: INK, fontSize: 12, fontWeight: '700' },
-  input: { height: 49, borderWidth: 1, borderColor: LINE, borderRadius: 11, paddingHorizontal: 13, color: INK, backgroundColor: '#FCFDFC', fontSize: 15 },
+  input: { height: 46, borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 13, color: INK, backgroundColor: '#FFFFFF', fontSize: 14, fontFamily: 'InterRegular' },
   metricRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 3 },
   metricLabel: { color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   metricValue: { color: INK, fontSize: 15, fontWeight: '700' },
@@ -871,34 +894,36 @@ const styles = StyleSheet.create({
   goalHintIcon: { color: ACCENT, fontSize: 22, fontWeight: '800' },
   goalHintTitle: { color: INK, fontWeight: '700', fontSize: 13 },
   goalHintCopy: { color: MUTED, fontSize: 11, marginTop: 3 },
-  targetWeightContent: { gap: 14 },
-  targetWeightCard: { alignItems: 'center', gap: 12, paddingVertical: 18, paddingHorizontal: 16, borderRadius: 20, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE },
-  currentWeightLabel: { color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  targetValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 7 },
-  targetWeightInput: { minWidth: 130, paddingVertical: 0, paddingHorizontal: 8, color: INK, fontSize: 40, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] },
-  targetWeightUnit: { color: MUTED, fontSize: 17, fontWeight: '600' },
-  goalDeltaPill: { minHeight: 30, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#F5EBD8', flexDirection: 'row', alignItems: 'center', gap: 5 },
-  goalDeltaText: { color: '#4A3723', fontSize: 11, fontWeight: '700' },
-  pacingCard: { minHeight: 76, borderRadius: 16, padding: 13, backgroundColor: '#F4EFE9', flexDirection: 'row', alignItems: 'flex-start', gap: 11 },
-  pacingIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: '#F8DFD4', alignItems: 'center', justifyContent: 'center' },
-  pacingCopy: { flex: 1, paddingTop: 1 },
-  pacingTitle: { color: INK, fontSize: 13, fontWeight: '700' },
-  pacingText: { color: MUTED, fontSize: 11, lineHeight: 16, marginTop: 4 },
+  targetWeightContent: { gap: 24 },
+  targetWeightCard: { alignItems: 'center', gap: 16, paddingVertical: 24, paddingHorizontal: 24, borderRadius: 12, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE },
+  currentWeightRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  currentWeightLabel: { color: MUTED, fontSize: 12, lineHeight: 14, fontWeight: '600', fontFamily: 'InterSemiBold' },
+  currentWeightValue: { color: INK, fontSize: 12, lineHeight: 16 },
+  targetValueRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  targetWeightInput: { width: 128, height: 50, borderWidth: 2, borderColor: ACCENT, borderRadius: 8, backgroundColor: '#F4EFE9', paddingVertical: 8, paddingHorizontal: 12, color: INK, fontSize: 28, lineHeight: 32, fontWeight: '700', fontFamily: 'JetBrainsMonoSemiBold', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  targetWeightUnit: { color: MUTED, fontSize: 18, lineHeight: 22, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' },
+  goalDeltaPill: { minHeight: 28, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: '#F5EBD8', flexDirection: 'row', alignItems: 'center', gap: 4 },
+  goalDeltaText: { color: '#4A3723', fontSize: 12, lineHeight: 16, fontWeight: '600', fontFamily: 'JetBrainsMonoSemiBold' },
+  pacingCard: { minHeight: 76, borderRadius: 12, padding: 16, backgroundColor: '#F4EFE9', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pacingIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
+  pacingCopy: { flex: 1 },
+  pacingTitle: { color: INK, fontSize: 16, lineHeight: 22, fontWeight: '600', fontFamily: 'InterSemiBold' },
+  pacingText: { color: MUTED, fontSize: 12, lineHeight: 16, marginTop: 0, fontFamily: 'InterRegular' },
   dayLabel: { color: MUTED, fontSize: 10, letterSpacing: 1.2, fontWeight: '800', marginTop: 7 },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between' },
   dayCircle: { width: 37, height: 37, borderRadius: 20, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' },
   dayText: { color: INK, fontSize: 12, fontWeight: '700' },
   frequencyContent: { gap: 16 },
-  frequencyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  frequencyCard: { width: '48%', minHeight: 64, borderRadius: 15, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingHorizontal: 13, paddingVertical: 12, justifyContent: 'center' },
-  frequencyCardSelected: { backgroundColor: '#F5EBD8', borderColor: ACCENT, borderWidth: 1.5 },
-  frequencyCardText: { color: INK, fontSize: 13, fontWeight: '700' },
+  frequencyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  frequencyCard: { width: '48%', minHeight: 56, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingHorizontal: 16, paddingVertical: 16, justifyContent: 'center' },
+  frequencyCardSelected: { backgroundColor: '#F5EBD8', borderColor: ACCENT, borderWidth: 2 },
+  frequencyCardText: { color: INK, fontSize: 16, lineHeight: 22, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' },
   frequencyCardTextSelected: { color: ACCENT },
-  daySectionTitle: { color: MUTED, fontSize: 13, lineHeight: 18 },
-  specificDaysGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  specificDayCard: { width: '48%', minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  specificDayCardSelected: { backgroundColor: '#F5EBD8', borderColor: ACCENT, borderWidth: 1.5 },
-  specificDayText: { color: INK, fontSize: 12, fontWeight: '600' },
+  daySectionTitle: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'InterRegular' },
+  specificDaysGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  specificDayCard: { width: '48%', minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center' },
+  specificDayCardSelected: { backgroundColor: '#F5EBD8', borderColor: ACCENT, borderWidth: 2 },
+  specificDayText: { color: INK, fontSize: 16, lineHeight: 22, fontWeight: '600' },
   specificDayTextSelected: { color: ACCENT },
   specificDayCheck: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: '#C9C1B8', alignItems: 'center', justifyContent: 'center' },
   specificDayCheckSelected: { backgroundColor: ACCENT, borderColor: ACCENT },

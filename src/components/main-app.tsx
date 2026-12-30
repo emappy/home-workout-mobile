@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
@@ -14,6 +14,7 @@ import PremiumLockedPreviewScreen from './premium-locked-preview-screen';
 import PremiumUpgradeScreen from './premium-upgrade-screen';
 import PremiumCheckoutScreen from './premium-checkout-screen';
 import ReportsAnalyticsScreen from './reports-analytics-screen';
+import WorkoutHistoryScreen from './workout-history-screen';
 import WorkoutExitConfirmScreen from './workout-exit-confirm-screen';
 import WorkoutCompleteScreen from './workout-complete-screen';
 import ExerciseDemo from './exercise-demo';
@@ -27,8 +28,9 @@ import { requestWorkoutReminderPermission, syncWorkoutReminders } from '../lib/w
 import exerciseCatalog from '../data/exercises-bodyweight.json';
 import programCatalog from '../data/program-catalog.json';
 import type { Answers } from '../types/profile';
+import type { WeightLog } from './reports-analytics-screen';
 
-type Screen = 'training' | 'challenges' | 'challenge' | 'challengeDay' | 'workout' | 'rest' | 'exit' | 'complete' | 'reports' | 'settings' | 'profile' | 'workoutSettings' | 'language' | 'reminder' | 'subscription' | 'customWorkout' | 'premium' | 'checkout' | 'account';
+type Screen = 'training' | 'challenges' | 'challenge' | 'challengeDay' | 'workout' | 'rest' | 'exit' | 'complete' | 'reports' | 'workoutHistory' | 'settings' | 'profile' | 'workoutSettings' | 'language' | 'reminder' | 'subscription' | 'customWorkout' | 'premium' | 'checkout' | 'account';
 type Plan = 'Monthly' | 'Yearly' | 'Lifetime';
 type ProgramPlanExercise = { exerciseSlug: string; sortOrder: number; sets: number; repetitions: number | null; durationSeconds: number | null; restSeconds: number; coachingNote: string };
 type ProgramPlanDay = { dayNumber: number; title: string; phaseTitle: string; isRestDay: boolean; exercises: ProgramPlanExercise[] };
@@ -93,6 +95,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
   const [cloudPreferencesMessage, setCloudPreferencesMessage] = useState('');
   const [sessionSyncMessage, setSessionSyncMessage] = useState('');
   const [workoutHistory, setWorkoutHistory] = useState<WorkoutHistoryItem[]>([]);
+  const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const workoutStartedAt = useRef<number | null>(null);
   const workoutRunId = useRef(0);
   const timedExerciseCompletionRef = useRef<string | null>(null);
@@ -277,6 +280,12 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       if (typeof saved.reminderTime === 'string') setReminderTime(saved.reminderTime);
       if (typeof saved.profileName === 'string') setProfileName(saved.profileName);
       if (typeof saved.profileWeight === 'string') setProfileWeight(saved.profileWeight);
+      if (Array.isArray(saved.weightLogs)) {
+        setWeightLogs(saved.weightLogs.filter((item): item is WeightLog => Boolean(item && typeof item === 'object' && 'id' in item && typeof item.id === 'string' && 'loggedAt' in item && typeof item.loggedAt === 'string' && 'kilograms' in item && typeof item.kilograms === 'number' && Number.isFinite(item.kilograms) && item.kilograms > 0)).slice(-365));
+      } else {
+        const initialWeight = typeof saved.profileWeight === 'string' ? Number(saved.profileWeight) : Number(profile.weight);
+        if (Number.isFinite(initialWeight) && initialWeight > 0) setWeightLogs([{ id: 'baseline-weight', loggedAt: new Date().toISOString(), kilograms: initialWeight }]);
+      }
       if (typeof saved.plan === 'string') setPlan(saved.plan as Plan);
       if (typeof saved.customName === 'string') setCustomName(saved.customName);
       if (Array.isArray(saved.customExercises)) setCustomExercises(saved.customExercises.filter((item): item is string => typeof item === 'string'));
@@ -289,9 +298,9 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
 
   useEffect(() => {
     if (!storageReady) return;
-    const state = { program, workoutHistory, completedExercises, completedDays, programProgress, selectedDay, language, workoutMode, restSeconds, prepSeconds, voice, autoPlay, vibration, metric, reminder, streakProtection, reminderDays, reminderTime, profileName, profileWeight, plan, customName, customExercises, customWorkoutId, savedRoutine, workoutFeeling };
+    const state = { program, workoutHistory, weightLogs, completedExercises, completedDays, programProgress, selectedDay, language, workoutMode, restSeconds, prepSeconds, voice, autoPlay, vibration, metric, reminder, streakProtection, reminderDays, reminderTime, profileName, profileWeight, plan, customName, customExercises, customWorkoutId, savedRoutine, workoutFeeling };
     AsyncStorage.setItem('home-workout-state', JSON.stringify(state)).catch(() => {});
-  }, [storageReady, program, workoutHistory, completedExercises, completedDays, programProgress, selectedDay, language, workoutMode, restSeconds, prepSeconds, voice, autoPlay, vibration, metric, reminder, streakProtection, reminderDays, reminderTime, profileName, profileWeight, plan, customName, customExercises, customWorkoutId, savedRoutine, workoutFeeling]);
+  }, [storageReady, program, workoutHistory, weightLogs, completedExercises, completedDays, programProgress, selectedDay, language, workoutMode, restSeconds, prepSeconds, voice, autoPlay, vibration, metric, reminder, streakProtection, reminderDays, reminderTime, profileName, profileWeight, plan, customName, customExercises, customWorkoutId, savedRoutine, workoutFeeling]);
 
   useEffect(() => {
     if (!storageReady || screen !== 'training' || program === 'Full Body Reset') return;
@@ -667,10 +676,12 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
     }, 0);
   }, [workoutHistory]);
   const isLockedProgramPreview = screen === 'challenge' && currentProgram.accessTier === 'premium' && !hasProgramAccess(currentProgram.slug);
-  const isMainTab = ['training', 'reports', 'settings', 'challengeDay', 'profile', 'workoutSettings', 'language', 'reminder', 'subscription'].includes(screen) || isLockedProgramPreview;
-  const activeTab = ['challengeDay', 'challenge', 'challenges'].includes(screen) ? 'training' : ['profile', 'workoutSettings', 'language', 'reminder', 'subscription'].includes(screen) ? 'settings' : screen;
+  const isMainTab = ['training', 'reports', 'workoutHistory', 'settings', 'challengeDay'].includes(screen) || isLockedProgramPreview;
+  const hasMainHeader = ['training', 'reports', 'settings'].includes(screen);
+  const activeTab = ['challengeDay', 'challenge', 'challenges'].includes(screen) ? 'training' : ['profile', 'workoutSettings', 'language', 'reminder', 'subscription'].includes(screen) ? 'settings' : screen === 'workoutHistory' ? 'reports' : screen;
   const isWorkoutScreen = ['workout', 'rest', 'exit', 'complete'].includes(screen);
-  const navTitle = ({ challenge: program, challengeDay: `Day ${dayIndex} Overview`, challenges: '30-Day Challenges', workout: 'Active Workout', rest: 'Rest Interval', exit: 'End Workout?', complete: 'Session Complete', reports: 'Progress Reports', settings: 'Settings', profile: 'My Profile', workoutSettings: 'Workout Settings', language: 'Language', reminder: 'Reminder', subscription: 'Subscription & Plan', customWorkout: 'Custom Workout Builder', premium: 'Go Pro', checkout: 'Confirm Payment', account: 'Account backup' } as Partial<Record<Screen, string>>)[screen] ?? 'Home Workout';
+  const isSettingsRoute = ['profile', 'workoutSettings', 'language', 'reminder', 'subscription'].includes(screen);
+  const navTitle = ({ challenge: program, challengeDay: `Day ${dayIndex} Overview`, challenges: '30-Day Challenges', workout: 'Active Workout', rest: 'Rest Interval', exit: 'End Workout?', complete: 'Session Complete', reports: 'Progress Reports', workoutHistory: 'History', settings: 'Settings', profile: 'My Profile', workoutSettings: 'Workout Settings', language: 'Language', reminder: 'Reminder', subscription: 'Subscription', customWorkout: 'Custom Workout Builder', premium: 'Go Pro', checkout: 'Confirm Payment', account: 'Account backup' } as Partial<Record<Screen, string>>)[screen] ?? 'Home Workout';
 
   const startWorkout = (resume = false) => {
     if (!resume) {
@@ -770,6 +781,9 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       return;
     }
     const updatedProfile = { ...profile, accountName: profileName.trim(), weight: profileWeight };
+    if (Number(profile.weight) !== weight) {
+      setWeightLogs((current) => [...current, { id: `weight-${Date.now()}`, loggedAt: new Date().toISOString(), kilograms: weight }].slice(-365));
+    }
     onProfileUpdate(updatedProfile);
     if (supabase && authUserId) {
       const { error } = await supabase.from('profiles').update({ display_name: profileName.trim(), current_weight_kg: weight }).eq('id', authUserId);
@@ -778,6 +792,19 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
       setCloudPreferencesMessage('Profile saved on this device. Sign in to back it up.');
     }
     back();
+  };
+  const saveWeightLog = async (value: number) => {
+    if (!Number.isFinite(value) || value < 20 || value > 400) return;
+    const rounded = Number(value.toFixed(1));
+    setProfileWeight(rounded.toFixed(1));
+    setWeightLogs((current) => [...current, { id: `weight-${Date.now()}`, loggedAt: new Date().toISOString(), kilograms: rounded }].slice(-365));
+    onProfileUpdate({ ...profile, weight: rounded.toFixed(1) });
+    if (supabase && authUserId) {
+      const { error } = await supabase.from('profiles').update({ current_weight_kg: rounded }).eq('id', authUserId);
+      setCloudPreferencesMessage(error ? 'Weight saved on this device; account backup failed.' : 'Weight saved and synced to your account.');
+    } else {
+      setCloudPreferencesMessage('Weight saved on this device. Sign in to back it up.');
+    }
   };
   const saveRoutine = () => {
     const routineName = customName.trim();
@@ -822,21 +849,34 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
     };
     syncRoutine().catch(() => setCloudPreferencesMessage('Routine is saved on this device; account backup failed.'));
   };
-  const openProgram = (name: string) => { setProgram(name); setSelectedDay(Math.min((name === 'Full Body Reset' ? completedDays : programProgress[name] ?? 0) + 1, 30)); push('challenge'); };
+  const openProgram = (name: string) => {
+    const nextDay = Math.min((name === 'Full Body Reset' ? completedDays : programProgress[name] ?? 0) + 1, 30);
+    const resumeFullBodyWorkout = name === 'Full Body Reset'
+      && program === 'Full Body Reset'
+      && completedExercises > 0
+      && completedExercises < activeExercises.length;
+    setProgram(name);
+    setSelectedDay(nextDay);
+    if (name === 'Full Body Reset') {
+      startWorkout(resumeFullBodyWorkout);
+      return;
+    }
+    push('challenge');
+  };
 
   return (
-    <SafeAreaView style={s.safeArea}>
-      {screen !== 'workout' && screen !== 'rest' && screen !== 'exit' && screen !== 'complete' && screen !== 'premium' && screen !== 'checkout' && screen !== 'challengeDay' ? <View style={s.appHeader}>
-        {isMainTab ? <>
+    <SafeAreaView style={[s.safeArea, (screen === 'workout' || screen === 'rest') && s.fullViewportWorkout]}>
+      {screen !== 'workout' && screen !== 'rest' && screen !== 'exit' && screen !== 'complete' && screen !== 'premium' && screen !== 'checkout' && screen !== 'challengeDay' && !isLockedProgramPreview ? <View style={s.appHeader}>
+        {hasMainHeader ? <>
           <View style={s.headerBrandWrap}><View style={s.brandMark}><AppIcon name="bolt" size={18} color={C.white} /></View><View><Text style={s.brandName}>Home Workout</Text></View></View>
           <Pressable accessibilityRole="button" accessibilityLabel="Upgrade to Pro" onPress={() => push('premium')} style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.accent }}><AppIcon name="workspacePremium" size={16} color={C.white} /><Text style={{ color: C.white, fontSize: 12, fontWeight: '600' }}>Pro</Text></Pressable>
         </> : <>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.headerIcon}><Text style={s.backGlyph}>‹</Text></Pressable>
-          <View style={s.headerCenter}>{!isLockedProgramPreview ? <Text style={s.headerTitle}>{navTitle}</Text> : null}{isWorkoutScreen ? <Text style={s.headerSubtitle}>Day {dayIndex} · {program}</Text> : null}</View>
-          {screen === 'profile' ? <Text style={s.actionText}>Edit</Text> : <View style={s.headerIcon} />}
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={isSettingsRoute ? s.settingsBackButton : s.headerIcon}><AppIcon name="arrowBack" size={20} color={C.ink} /></Pressable>
+          <View style={[s.headerCenter, isSettingsRoute && s.settingsHeaderCenter]}>{!isLockedProgramPreview ? <Text style={s.headerTitle}>{navTitle}</Text> : null}{isWorkoutScreen ? <Text style={s.headerSubtitle}>Day {dayIndex} · {program}</Text> : null}</View>
+          {screen === 'subscription' ? <View style={s.settingsPlanPill}><Text style={s.settingsPlanText}>{premium ? 'Pro Plan' : 'Free Plan'}</Text></View> : screen === 'workoutHistory' ? <Pressable accessibilityRole="button" accessibilityLabel="Upgrade to Pro" onPress={() => push('premium')} style={s.settingsProPill}><AppIcon name="workspacePremium" size={16} color={C.white} /><Text style={s.settingsProText}>Pro</Text></Pressable> : isSettingsRoute ? <Pressable accessibilityRole="button" accessibilityLabel="Upgrade to Pro" onPress={() => push('premium')} style={s.settingsProPill}><AppIcon name="workspacePremium" size={16} color={C.white} /><Text style={s.settingsProText}>Pro</Text></Pressable> : <View style={s.headerIcon} />}
         </>}
       </View> : null}
-      <ScrollView contentContainerStyle={[s.content, isWorkoutScreen && s.workoutContent, screen === 'training' && s.dashboardContent, screen === 'challengeDay' && s.fullBleedContent, (screen === 'workout' || screen === 'rest') && s.playerContent]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[s.content, isWorkoutScreen && s.workoutContent, screen === 'complete' && s.completeContent, (screen === 'training' || screen === 'settings') && s.dashboardContent, isSettingsRoute && s.settingsPage, (screen === 'challengeDay' || isLockedProgramPreview) && s.fullBleedContent, (screen === 'workout' || screen === 'rest' || screen === 'exit') && s.playerContent]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {screen === 'account' ? <AccountAccess profile={profile} onProfileChange={onProfileUpdate} onDone={(email) => { setSessionEmail(email); back(); }} /> : null}
         {screen === 'training' ? (
           <TodayScreen
@@ -854,11 +894,12 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
             hasWorkoutHistory={workoutHistory.length > 0}
             canAccessProgram={hasProgramAccess}
             onStartWorkout={() => {
-              const wasOnAnotherProgram = program !== 'Full Body Reset';
+              const resume = program === 'Full Body Reset'
+                && completedExercises > 0
+                && completedExercises < activeExercises.length;
               setProgram('Full Body Reset');
               setSelectedDay(Math.min(completedDays + 1, 30));
-              if (wasOnAnotherProgram) setCompletedExercises(0);
-              push('challengeDay');
+              startWorkout(resume);
             }}
             onOpenChallenges={() => push('challenges')}
             onOpenProgram={openProgram}
@@ -890,6 +931,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
                   estimatedCalories={estimatedCalories}
                   exercises={activeExercises.map(([name, detail, duration]) => ({ name, detail, duration }))}
                   onUnlock={() => push('premium')}
+                  onBack={back}
                 />
               ) : <ChallengeDetailsScreen
                 title={program}
@@ -983,36 +1025,78 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
           />
         ) : null}
 
-        {screen === 'exit' ? <WorkoutExitConfirmScreen exerciseName={currentExercise[0]} cue={currentExercise[1]} exerciseNumber={completedExercises + 1} remainingSeconds={timeLeft} durationSeconds={toSeconds(currentExercise[2])} image={currentExercise[4] === 'jumping-jack' ? require('../../assets/images/stitch-workout-jumping-jacks.jpg') : require('../../assets/images/stitch-workout-bodyweight-squat.jpg')} mode={workoutMode === 'Reps' ? 'Reps' : 'Time'} soundEnabled={voice} onToggleMode={() => setWorkoutMode((value) => value === 'Time' ? 'Reps' : 'Time')} onToggleSound={() => setVoice((value) => !value)} onKeepGoing={back} onEnd={() => { setHistory([]); setScreen('training'); }} /> : null}
+        {screen === 'exit' ? <WorkoutExitConfirmScreen
+          backdrop={<ActiveWorkoutPlayer
+            exerciseName={currentExercise[0]}
+            formCue={currentExercise[1]}
+            exerciseNumber={completedExercises + 1}
+            exerciseCount={activeExercises.length}
+            durationSeconds={toSeconds(currentExercise[2])}
+            remainingSeconds={timeLeft}
+            repetitions={targetRepetitions}
+            mode={workoutMode === 'Reps' ? 'Reps' : 'Time'}
+            paused={paused}
+            voiceEnabled={voice}
+            demo={<ExerciseDemo
+              exerciseName={currentExercise[0]}
+              exerciseSlug={currentExercise[4]}
+              stageHeight={380}
+              audioEnabled={false}
+              posterSource={currentExercise[4] === 'jumping-jack'
+                ? require('../../assets/images/stitch-workout-jumping-jacks.jpg')
+                : currentExercise[4] === 'bodyweight-squat'
+                  ? require('../../assets/images/stitch-workout-bodyweight-squat.jpg')
+                  : undefined}
+            />}
+            onToggleMode={() => {}}
+            onTogglePause={() => {}}
+            onComplete={() => {}}
+            onPrevious={() => {}}
+            onExit={() => {}}
+            onHelp={() => {}}
+            onToggleVoice={() => {}}
+          />}
+          onKeepGoing={back}
+          onEnd={() => { setHistory([]); setScreen('training'); }}
+        /> : null}
 
-        {screen === 'complete' ? <WorkoutCompleteScreen day={dayIndex} program={program} durationSeconds={sessionDurationSeconds} exerciseCount={activeExercises.length} feeling={workoutFeeling} onFeeling={setWorkoutFeeling} weight={profileWeight} height={Number(profile.height) || 170} metric={metric} onMetricChange={setMetric} onWeightChange={setProfileWeight} onFinish={finishDay} /> : null}
+        {screen === 'complete' ? <WorkoutCompleteScreen day={dayIndex} program={program} durationSeconds={sessionDurationSeconds} exerciseCount={activeExercises.length} feeling={workoutFeeling} onFeeling={setWorkoutFeeling} weight={profileWeight} height={Number(profile.height) || 170} metric={metric} onMetricChange={setMetric} onWeightChange={setProfileWeight} onEditHeight={() => push('profile')} onFinish={finishDay} /> : null}
 
-        {screen === 'reports' ? <ReportsAnalyticsScreen sessions={workoutHistory} weekActivity={weekActivity} previousWeekMinutes={previousWeekMinutes} weight={profileWeight} height={Number(profile.height) || 170} onWeightChange={setProfileWeight} onLogWeight={saveProfile} /> : null}
+        {screen === 'reports' ? <ReportsAnalyticsScreen sessions={workoutHistory} weekActivity={weekActivity} previousWeekMinutes={previousWeekMinutes} weight={profileWeight} height={Number(profile.height) || 170} weightLogs={weightLogs} onWeightChange={setProfileWeight} onWeightLog={saveWeightLog} onOpenHistory={() => push('workoutHistory')} onEditHeight={() => push('profile')} /> : null}
+        {screen === 'workoutHistory' ? <WorkoutHistoryScreen sessions={workoutHistory} weight={Number(profileWeight) || 65} /> : null}
 
         {screen === 'settings' ? <>
           <Text style={s.pageHeading}>Settings</Text>
           <Pressable accessibilityRole="button" onPress={() => push('premium')} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 16, borderRadius: 12, backgroundColor: '#F5EBD8', borderWidth: 1, borderColor: '#AE4631' }, pressed && { opacity: 0.84 }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: '#AE4631', alignItems: 'center', justifyContent: 'center' }}><AppIcon name="strength" size={22} color="#FFFFFF" /></View><View><Text style={s.cardHeading}>Upgrade to Pro</Text><Text style={s.bodyCopy}>No ads · All 6 programs · Save 67%</Text></View></View><AppIcon name="arrow" size={20} color="#AE4631" />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: '#AE4631', alignItems: 'center', justifyContent: 'center' }}><AppIcon name="workspacePremium" size={22} color="#FFFFFF" /></View><View style={{ gap: 4 }}><Text style={{ color: C.ink, fontSize: 16, lineHeight: 22, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' }}>Upgrade to Pro</Text><Text style={{ color: '#4A3723', fontSize: 12, lineHeight: 16, fontFamily: 'InterRegular' }}>No ads · All 6 programs · Save 67%</Text></View></View><AppIcon name="chevron" size={20} color="#AE4631" />
           </Pressable>
-          <View style={{ backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, overflow: 'hidden' }}>
+          <View style={s.settingsGroup}>
             {[
-              ['Subscription & Plan', premium ? 'Pro' : 'Free', 'strength', () => push('subscription')],
-              ['My Profile', '', 'person', () => push('profile')],
-              ['Workout Settings', '', 'tune', () => push('workoutSettings')],
-              ['Language', language, 'language', () => push('language')],
-              ['Reminder', '', 'reminder', () => push('reminder')],
-              ['Share with friends', '', 'arrow', () => Alert.alert('Share Home Workout', 'Sharing will be available soon.')],
-              ['Rate us', '', 'check', () => Alert.alert('Rate Home Workout', 'App store rating will be available soon.')],
-              ['Feedback', '', 'help', () => Alert.alert('Feedback', 'Feedback will be available soon.')],
-              ['Privacy Policy', '', 'person', () => Alert.alert('Privacy Policy', 'Privacy policy link will be available soon.')],
-            ].map(([label, value, icon, action]) => <Pressable key={String(label)} accessibilityRole="button" onPress={action as () => void} style={({ pressed }) => [s.row, { minHeight: 58, paddingHorizontal: 16, gap: 12 }, pressed && { backgroundColor: '#F4EFE9' }]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}><View style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: '#F5EBD8', alignItems: 'center', justifyContent: 'center' }}><AppIcon name={icon as import('./ui/app-icon').AppIconName} size={20} color={C.accent} /></View><Text style={s.rowLabel}>{String(label)}</Text></View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{value ? <Text style={{ color: C.accent, fontSize: 12, fontWeight: '600' }}>{String(value)}</Text> : null}<AppIcon name="arrow" size={18} color={C.muted} /></View>
+              { label: 'Subscription & Plan', value: premium ? 'Pro' : 'Free', icon: 'workspacePremium' as const, tone: 'secondary' as const, action: () => push('subscription') },
+              { label: 'My Profile', icon: 'person' as const, tone: 'primary' as const, action: () => push('profile') },
+              { label: 'Workout Settings', icon: 'settings' as const, tone: 'primary' as const, action: () => push('workoutSettings') },
+              { label: 'Language', icon: 'language' as const, tone: 'neutral' as const, action: () => push('language') },
+              { label: 'Reminder', icon: 'reminder' as const, tone: 'secondary' as const, action: () => push('reminder') },
+            ].map((item, index) => <Pressable key={item.label} accessibilityRole="button" onPress={item.action} style={({ pressed }) => [s.settingsRow, index === 4 && s.settingsLastRow, pressed && s.settingsRowPressed]}>
+              <View style={s.settingsRowLead}><View style={[s.settingsRowIcon, item.tone === 'secondary' && s.settingsRowIconSecondary, item.tone === 'neutral' && s.settingsRowIconNeutral]}><AppIcon name={item.icon} size={20} color={item.tone === 'secondary' ? '#4A3723' : item.tone === 'neutral' ? C.muted : C.accent} /></View><Text style={s.settingsRowLabel}>{item.label}</Text></View>
+              <View style={s.settingsRowTrail}>{item.value ? <Text style={s.settingsRowValue}>{item.value}</Text> : null}<AppIcon name="chevron" size={18} color={C.muted} /></View>
+            </Pressable>)}
+          </View>
+          <View style={s.settingsGroup}>
+            {[
+              { label: 'Share with friends', icon: 'share' as const, action: () => Alert.alert('Share Home Workout', 'Sharing will be available soon.') },
+              { label: 'Rate us', icon: 'message' as const, action: () => Alert.alert('Rate Home Workout', 'App store rating will be available soon.') },
+              { label: 'Feedback', icon: 'edit' as const, action: () => Alert.alert('Feedback', 'Feedback will be available soon.') },
+              { label: 'Privacy Policy', icon: 'visibility' as const, action: () => Alert.alert('Privacy Policy', 'Privacy policy link will be available soon.') },
+            ].map((item, index) => <Pressable key={item.label} accessibilityRole="button" onPress={item.action} style={({ pressed }) => [s.settingsRow, index === 3 && s.settingsLastRow, pressed && s.settingsRowPressed]}>
+              <View style={s.settingsRowLead}><View style={s.settingsRowIconNeutral}><AppIcon name={item.icon} size={20} color={item.label === 'Rate us' ? '#B54B34' : C.muted} /></View><Text style={s.settingsRowLabel}>{item.label}</Text></View><AppIcon name="chevron" size={18} color={C.muted} />
             </Pressable>)}
           </View>
         </> : null}
 
 
         {screen === 'profile' ? <>
+          <Text style={s.settingsSectionTitle}>Body &amp; Profile</Text>
           <View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}>
             <View style={s.row}><Text style={s.rowLabel}>Gender</Text><Text style={s.rowValue}>{profile.gender}</Text></View>
             <View style={s.row}><Text style={s.rowLabel}>Birth Year</Text><Text style={s.rowValue}>{profile.birthYear}</Text></View>
@@ -1022,11 +1106,21 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
         </> : null}
 
         {screen === 'workoutSettings' ? <>
-          <View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><Text style={s.groupLabel}>PACING & TIMERS</Text><Text style={s.rowLabel}>Workout Mode</Text><View style={s.feelRow}>{['Reps', 'Time'].map((value) => <Pressable key={value} onPress={() => setWorkoutMode(value)} style={[s.feelChip, workoutMode === value && s.selectedChip]}><Text style={[s.feelText, workoutMode === value && s.selectedText]}>{value}</Text></Pressable>)}</View><View style={s.row}><Text style={s.rowLabel}>Rest Timer</Text><View style={s.stepper}><Pressable onPress={() => setRestSeconds((v) => Math.max(0, v - 5))}><Text style={s.stepperSign}>−</Text></Pressable><Text style={s.rowValue}>{restSeconds}s</Text><Pressable onPress={() => setRestSeconds((v) => v + 5)}><Text style={s.stepperSign}>+</Text></Pressable></View></View><View style={s.row}><Text style={s.rowLabel}>Preparation Countdown</Text><View style={s.stepper}><Pressable onPress={() => setPrepSeconds((v) => Math.max(0, v - 5))}><Text style={s.stepperSign}>−</Text></Pressable><Text style={s.rowValue}>{prepSeconds}s</Text><Pressable onPress={() => setPrepSeconds((v) => v + 5)}><Text style={s.stepperSign}>+</Text></Pressable></View></View></View>
-          <View style={{ paddingHorizontal: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><SectionTitle title="Audio & Player" /><ToggleRow label="Voice Coaching" value={voice} onChange={setVoice} /><ToggleRow label="Auto-Play Next Exercise" value={autoPlay} onChange={setAutoPlay} /><ToggleRow label="Sound & Haptic Cues" value={vibration} onChange={setVibration} /></View>
-          <View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><Text style={s.groupLabel}>Units</Text><Text style={s.rowLabel}>Measurement Units</Text><View style={s.feelRow}>{['Metric', 'Imperial'].map((value) => <Pressable key={value} onPress={() => setMetric(value === 'Metric')} style={[s.feelChip, (value === 'Metric') === metric && s.selectedChip]}><Text style={[s.feelText, (value === 'Metric') === metric && s.selectedText]}>{value}</Text></Pressable>)}</View></View>
-          <View style={{ paddingHorizontal: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><Row label="Apple Health / Google Fit" value="Coming soon" /></View>
-          <Pressable accessibilityRole="button" onPress={() => Alert.alert('Restart challenge progress?', 'This resets saved progress across all 30-day challenges.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Restart', style: 'destructive', onPress: () => { setCompletedDays(0); setCompletedExercises(0); setProgramProgress({}); } }])} style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.white }}><Text style={{ color: '#BA1A1A', fontWeight: '600' }}>Restart All Challenge Progress</Text></Pressable>
+          <View style={s.settingsSection}><Text style={s.settingsHeading}>Pacing &amp; Timers</Text><View style={s.settingsGroup}>
+            <View style={s.settingsControlRow}><View style={s.settingsControlLead}><AppIcon name="timer" size={20} color={C.accent} /><Text style={s.settingsControlLabel}>Workout Mode</Text></View><View style={s.segmentControl}>{['Reps', 'Time'].map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: workoutMode === value }} onPress={() => setWorkoutMode(value)} style={[s.segmentOption, workoutMode === value && s.segmentSelected]}><Text style={[s.segmentText, workoutMode === value && s.segmentTextSelected]}>{value}</Text></Pressable>)}</View></View>
+            <View style={s.settingsControlRow}><View style={s.settingsControlLead}><AppIcon name="timer" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Rest Timer</Text></View><View style={s.settingsStepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease rest timer" onPress={() => setRestSeconds((v) => Math.max(0, v - 5))} style={s.settingsStepButton}><Text style={s.settingsStepText}>−</Text></Pressable><Text style={s.settingsStepValue}>{restSeconds}s</Text><Pressable accessibilityRole="button" accessibilityLabel="Increase rest timer" onPress={() => setRestSeconds((v) => v + 5)} style={s.settingsStepButton}><Text style={s.settingsStepText}>+</Text></Pressable></View></View>
+            <View style={[s.settingsControlRow, s.settingsControlLast]}><View style={s.settingsControlLead}><AppIcon name="timer" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Preparation Countdown</Text></View><View style={s.settingsStepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease preparation countdown" onPress={() => setPrepSeconds((v) => Math.max(0, v - 5))} style={s.settingsStepButton}><Text style={s.settingsStepText}>−</Text></Pressable><Text style={s.settingsStepValue}>{prepSeconds}s</Text><Pressable accessibilityRole="button" accessibilityLabel="Increase preparation countdown" onPress={() => setPrepSeconds((v) => v + 5)} style={s.settingsStepButton}><Text style={s.settingsStepText}>+</Text></Pressable></View></View>
+          </View></View>
+          <View style={s.settingsSection}><Text style={s.settingsHeading}>Audio &amp; Player</Text><View style={s.settingsGroup}>
+            <View style={s.settingsControlRow}><View style={s.settingsControlLead}><AppIcon name="audio" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Voice Coaching</Text></View><Switch value={voice} onValueChange={setVoice} trackColor={{ false: '#E5DDD4', true: C.accent }} thumbColor={C.white} /></View>
+            <View style={s.settingsControlRow}><View style={s.settingsControlLead}><AppIcon name="skipNext" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Auto-Play Next Exercise</Text></View><Switch value={autoPlay} onValueChange={setAutoPlay} trackColor={{ false: '#E5DDD4', true: C.accent }} thumbColor={C.white} /></View>
+            <View style={[s.settingsControlRow, s.settingsControlLast]}><View style={s.settingsControlLead}><AppIcon name="audio" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Sound &amp; Haptic Cues</Text></View><Switch value={vibration} onValueChange={setVibration} trackColor={{ false: '#E5DDD4', true: C.accent }} thumbColor={C.white} /></View>
+          </View></View>
+          <View style={s.settingsSection}><Text style={s.settingsHeading}>Units &amp; Integrations</Text><View style={s.settingsGroup}>
+            <View style={s.settingsControlRow}><View style={s.settingsControlLead}><AppIcon name="monitorWeight" size={20} color={C.muted} /><Text style={s.settingsControlLabel}>Measurement Units</Text></View><View style={s.segmentControl}>{['Metric', 'Imperial'].map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: (value === 'Metric') === metric }} onPress={() => setMetric(value === 'Metric')} style={[s.segmentOption, (value === 'Metric') === metric && s.segmentSelected]}><Text style={[s.segmentText, (value === 'Metric') === metric && s.segmentTextSelected]}>{value}</Text></Pressable>)}</View></View>
+            <View style={[s.settingsControlRow, s.settingsControlLast]}><View style={s.settingsControlLead}><AppIcon name="checkCircle" size={20} color="#7C5D3B" /><Text style={s.settingsControlLabel}>Apple Health / Google Fit</Text></View><Text style={s.settingsValue}>Connected</Text></View>
+          </View></View>
+          <Pressable accessibilityRole="button" onPress={() => Alert.alert('Restart challenge progress?', 'This resets saved progress across all 30-day challenges.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Restart', style: 'destructive', onPress: () => { setCompletedDays(0); setCompletedExercises(0); setProgramProgress({}); } }])} style={s.settingsDestructive}><AppIcon name="refresh" size={18} color="#8C1D18" /><Text style={s.settingsDestructiveText}>Restart All Challenge Progress</Text></Pressable>
         </> : null}
 
         {screen === 'language' ? <>
@@ -1037,11 +1131,39 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
         </> : null}
 
         {screen === 'reminder' ? <>
-<View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><View style={s.metricLine}><View><Text style={s.rowLabel}>Daily Workout Reminder</Text><Text style={s.exerciseDetail}>Stay consistent with your 30-day streak</Text></View><Switch value={reminder} onValueChange={setWorkoutReminderEnabled} /></View><Text style={s.groupLabel}>REMINDER TIME</Text><View style={s.feelRow}>{['07:00 AM', '07:30 AM', '06:00 PM'].map((value) => <Pressable key={value} onPress={() => setReminderTime(value)} style={[s.feelChip, reminderTime === value && s.selectedChip]}><Text style={[s.feelText, reminderTime === value && s.selectedText]}>{value}</Text></Pressable>)}</View><View style={[s.metricLine, { marginTop: 12 }]}><Text style={s.rowLabel}>Repeat Days</Text><Text style={s.rowValue}>{reminderDays.length} days/wk</Text></View><View style={s.dayGrid}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((value, i) => <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: reminderDays.includes(i) }} onPress={() => setReminderDays((current) => current.includes(i) ? current.filter((day) => day !== i) : [...current, i])} style={[s.dayTile, reminderDays.includes(i) && s.dayTileActive]}><Text style={[s.dayTileText, reminderDays.includes(i) && s.dayTileTextActive]}>{value}</Text></Pressable>)}</View></View><View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><View style={s.metricLine}><View><Text style={s.rowLabel}>Streak Protection</Text><Text style={s.exerciseDetail}>Alert at 8:00 PM if today is incomplete</Text></View><Switch value={streakProtection} onValueChange={setEveningReminderEnabled} /></View></View>{reminderStatus ? <Text accessibilityLiveRegion="polite" style={s.bodyCopy}>{reminderStatus}</Text> : null}
+          <View style={s.settingsGroup}>
+            <View style={s.reminderIntro}><View style={s.reminderIntroCopy}><Text style={s.settingsSectionTitle}>Daily Workout Reminder</Text><Text style={s.settingsDescription}>Stay consistent with your 30-day streak</Text></View><Switch value={reminder} onValueChange={setWorkoutReminderEnabled} /></View>
+            <View style={s.reminderTimes}>
+              <View style={s.reminderTimeHeading}><Text style={s.settingsBodyText}>Reminder Time</Text><Text style={s.reminderTimeValue}>{reminderTime}</Text></View>
+              <View style={s.reminderTimeOptions}>{['07:00 AM', '07:30 AM', '06:00 PM'].map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: reminderTime === value }} onPress={() => setReminderTime(value)} style={[s.reminderTimeOption, reminderTime === value && s.reminderTimeSelected]}><Text style={[s.reminderTimeText, reminderTime === value && s.reminderTimeTextSelected]}>{value}</Text></Pressable>)}</View>
+            </View>
+          </View>
+          <View style={s.settingsGroup}>
+            <View style={s.repeatHeading}><Text style={s.settingsSectionTitle}>Repeat Days</Text><Text style={s.settingsValue}>{reminderDays.length} days/wk</Text></View>
+            <View style={s.repeatDays}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((value, i) => <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: reminderDays.includes(i) }} onPress={() => setReminderDays((current) => current.includes(i) ? current.filter((day) => day !== i) : [...current, i])} style={[s.repeatDay, reminderDays.includes(i) && s.repeatDaySelected]}><Text style={[s.repeatDayText, reminderDays.includes(i) && s.repeatDayTextSelected]}>{value}</Text></Pressable>)}</View>
+          </View>
+          <View style={s.reminderProtection}>
+            <View style={s.reminderProtectionIcon}><AppIcon name="fire" size={20} color="#4A3723" /></View><View style={s.reminderIntroCopy}><Text style={s.settingsSectionTitle}>Streak Protection</Text><Text style={s.settingsDescription}>Alert at 8:00 PM if today is incomplete</Text></View><Switch value={streakProtection} onValueChange={setEveningReminderEnabled} />
+          </View>
+          {reminderStatus ? <Text accessibilityLiveRegion="polite" style={s.bodyCopy}>{reminderStatus}</Text> : null}
         </> : null}
 
         {screen === 'subscription' ? <>
-<View style={{ padding: 16, gap: 8, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><Text style={{ color: C.accent, fontSize: 12, fontWeight: '600' }}>FREE PLAN</Text><Text style={s.cardHeading}>Home Workout Free</Text><Text style={s.bodyCopy}>Includes 30-Day Full Body Challenge and basic progress stats with ads.</Text><Pressable accessibilityRole="button" onPress={() => push('premium')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}><AppIcon name="workspacePremium" size={20} color={C.accent} /><Text style={[s.rowLabel, { color: C.accent }]}>Upgrade to Pro</Text><AppIcon name="arrow" size={18} color={C.accent} /></Pressable></View><View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><SectionTitle title="Pro Features" /><Row label="Cloud Backup & Sync" value="PRO" premium={!premium} /><Text style={s.exerciseDetail}>Coming soon · Sync history across devices</Text><Row label="Offline Workouts" value="PRO" premium={!premium} /><Text style={s.exerciseDetail}>Coming soon · Download videos & audio</Text></View><View style={{ padding: 16, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line }}><SectionTitle title="Billing & Purchases" /><Row label="Payment Methods" value="Chapa" /><Pressable accessibilityRole="button" onPress={restorePurchases} style={s.row}><Text style={s.rowLabel}>Restore Purchases</Text><AppIcon name="arrow" size={18} color={C.muted} /></Pressable></View>
+          <View style={s.subscriptionPlanCard}>
+            <View style={s.subscriptionPlanHeading}>
+              <View style={s.subscriptionPlanCopy}><Text style={s.subscriptionPlanTitle}>Home Workout Free</Text><Text style={s.subscriptionPlanDescription}>Includes 30-Day Full Body Challenge and basic progress stats with ads.</Text></View>
+              <View style={s.subscriptionPlanIcon}><AppIcon name="workspacePremium" size={22} color={C.accent} /></View>
+            </View>
+            <Button label="Upgrade to Pro" onPress={() => push('premium')} />
+          </View>
+          <View style={s.settingsSection}><Text style={s.settingsSectionTitle}>Pro Features</Text><View style={s.settingsGroup}>
+            <View style={s.subscriptionFeatureRow}><View style={s.subscriptionFeatureLead}><View style={s.subscriptionFeatureIcon}><AppIcon name="cloudSync" size={20} color={C.accent} /></View><View style={s.subscriptionFeatureCopy}><Text style={s.settingsControlLabel}>Cloud Backup &amp; Sync</Text><Text style={s.settingsDescription}>Sync history across devices</Text></View></View><Text style={s.subscriptionFeatureBadge}>PRO</Text></View>
+            <View style={[s.subscriptionFeatureRow, s.settingsControlLast]}><View style={s.subscriptionFeatureLead}><View style={s.subscriptionFeatureIcon}><AppIcon name="download" size={20} color={C.accent} /></View><View style={s.subscriptionFeatureCopy}><Text style={s.settingsControlLabel}>Offline Workouts</Text><Text style={s.settingsDescription}>Download videos &amp; audio</Text></View></View><Text style={s.subscriptionFeatureBadge}>PRO</Text></View>
+          </View></View>
+          <View style={s.settingsSection}><Text style={s.settingsSectionTitle}>Billing &amp; Purchases</Text><View style={s.settingsGroup}>
+            <View style={s.settingsControlRow}><Text style={s.settingsControlLabel}>Payment Methods</Text><Text style={s.settingsDescription}>Chapa</Text></View>
+            <Pressable accessibilityRole="button" onPress={restorePurchases} style={[s.settingsControlRow, s.settingsControlLast]}><Text style={[s.settingsControlLabel, { color: C.accent }]}>Restore Purchases</Text><AppIcon name="refresh" size={18} color={C.accent} /></Pressable>
+          </View></View>
         </> : null}
 
         {screen === 'customWorkout' ? <><Text style={s.eyebrow}>BUILD YOUR SESSION</Text><Text style={s.pageHeading}>Custom Workout</Text><Card><Text style={s.fieldLabel}>Workout name</Text><TextInput value={customName} onChangeText={setCustomName} style={s.input} /><Text style={s.bodyCopy}>{customExercises.length} exercises · ~{customExercises.length * 4 + 2} min</Text></Card><SectionTitle title="Selected Exercises" />{customExercises.map((value) => <Card key={value} style={s.customExercise}><View style={s.exerciseCopy}><Text style={s.exerciseName}>{value}</Text><Text style={s.exerciseDetail}>3 sets · 12 reps · 20s rest</Text></View><Pressable onPress={() => setCustomExercises((items) => items.filter((item) => item !== value))}><Text style={s.closeGlyph}>×</Text></Pressable></Card>)}<SectionTitle title="Add exercises" />
@@ -1059,7 +1181,7 @@ export default function MainApp({ profile, onResetProfile, onProfileUpdate, star
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: C.bg }, content: { paddingHorizontal: 20, paddingBottom: 30 }, fullBleedContent: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }, dashboardContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 24 }, workoutContent: { paddingBottom: 32 }, playerContent: { flexGrow: 1, paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
+  safeArea: { flex: 1, width: '100%', maxWidth: 390, alignSelf: 'center', backgroundColor: C.bg }, fullViewportWorkout: { maxWidth: Platform.OS === 'web' ? 390 : '100%', alignSelf: Platform.OS === 'web' ? 'center' : 'stretch' }, content: { paddingHorizontal: 20, paddingBottom: 30 }, fullBleedContent: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }, dashboardContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 24 }, workoutContent: { paddingBottom: 32 }, completeContent: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16 }, playerContent: { flexGrow: 1, paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
   appHeader: { height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, backgroundColor: C.bg, borderBottomWidth: 1, borderBottomColor: C.line }, headerBrandWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 }, brandMark: { width: 32, height: 32, borderRadius: 8, backgroundColor: C.accent, color: C.white, fontSize: 18, textAlign: 'center', textAlignVertical: 'center', fontWeight: '900', overflow: 'hidden' }, brandName: { color: C.ink, fontSize: 18, fontWeight: '600', letterSpacing: 0, fontFamily: 'SpaceGroteskSemiBold' }, brandCaption: { color: C.muted, fontSize: 8, fontWeight: '700', letterSpacing: 1.3, marginTop: 3 }, headerIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line }, headerCenter: { flex: 1, alignItems: 'center' }, headerTitle: { color: C.ink, fontSize: 18, fontWeight: '600', fontFamily: 'SpaceGroteskSemiBold' }, headerSubtitle: { color: C.muted, fontSize: 11, marginTop: 3 }, backGlyph: { color: C.ink, fontSize: 30, lineHeight: 33, marginTop: -4 }, closeGlyph: { color: C.ink, fontSize: 24, lineHeight: 26 }, bell: { color: C.ink, fontSize: 22 },
   greeting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 19 }, eyebrow: { color: C.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginBottom: 7 }, pageHeading: { color: C.ink, fontSize: 24, lineHeight: 28, letterSpacing: -0.2, fontWeight: '700', fontFamily: 'SpaceGroteskBold' }, greetingName: { color: C.ink, fontSize: 32, lineHeight: 36, letterSpacing: -1.1, fontWeight: '900' }, bodyCopy: { color: C.muted, fontSize: 14, lineHeight: 20, marginTop: 7, fontFamily: 'InterRegular' }, card: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 21, padding: 18, marginBottom: 15 }, sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 19, marginBottom: 12 }, sectionTitle: { color: C.ink, fontSize: 16, lineHeight: 22, fontWeight: '600', letterSpacing: 0, fontFamily: 'SpaceGroteskSemiBold' }, actionText: { color: C.accent, fontSize: 13, fontWeight: '800' },
   streakPill: { backgroundColor: '#FBE4DE', borderRadius: 18, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, paddingVertical: 8, gap: 5, borderWidth: 1, borderColor: '#F1D0C6' }, streakFire: { color: '#B94F3C', fontSize: 14 }, streakText: { color: '#783C30', fontSize: 10, fontWeight: '800' }, heroCard: { backgroundColor: C.dark, borderColor: C.dark, padding: 20, marginBottom: 16, overflow: 'hidden' }, heroTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, heroTag: { alignSelf: 'flex-start', borderRadius: 9, backgroundColor: '#434345', paddingHorizontal: 10, paddingVertical: 7 }, heroTagText: { color: '#F6EDE5', fontSize: 9, fontWeight: '900', letterSpacing: 1 }, heroDayTag: { color: '#F08A72', fontSize: 10, fontWeight: '900', letterSpacing: 1 }, heroOrb: { position: 'absolute', right: -28, top: 43, width: 160, height: 160, borderRadius: 90, backgroundColor: '#414244', alignItems: 'center', justifyContent: 'center' }, heroOrbGlyph: { color: C.coral, fontSize: 68, fontWeight: '300', transform: [{ rotate: '8deg' }] }, heroTitle: { color: C.white, fontSize: 32, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7, marginTop: 20 }, heroSub: { color: '#E3D9CE', fontSize: 13, marginTop: 8 }, heroStats: { flexDirection: 'row', alignItems: 'center', gap: 15, marginTop: 20, marginBottom: 2 }, heroStatItem: { gap: 3 }, heroStatValue: { color: C.white, fontSize: 14, fontWeight: '900' }, heroStatLabel: { color: '#D9CEC4', fontSize: 8, fontWeight: '800', letterSpacing: 1 }, heroStatDivider: { width: 1, height: 25, backgroundColor: '#5A5552' }, heroStat: { color: '#E8DED5', fontSize: 10, fontWeight: '600' }, progressMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 19, marginBottom: 8 }, progressCaption: { color: '#D4C9C0', fontSize: 9, fontWeight: '900', letterSpacing: 1 }, progressTrack: { height: 7, borderRadius: 5, backgroundColor: '#575458', overflow: 'hidden' }, progressFill: { height: 7, backgroundColor: C.coral, borderRadius: 5 }, progressText: { color: C.white, fontSize: 11, fontWeight: '900' }, heroDayStrip: { color: '#D9CFC5', fontSize: 14, letterSpacing: 1, marginTop: 14, marginBottom: 1 }, heroDayCaption: { color: '#C6BBB2', fontSize: 9, letterSpacing: 1 },
@@ -1072,5 +1194,10 @@ const s = StyleSheet.create({
   metricLine: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: 1, borderColor: C.line }, metricStrong: { color: C.ink, fontWeight: '800', fontSize: 12 }, accountCard: { flexDirection: 'row', alignItems: 'center', gap: 12 }, avatar: { width: 43, height: 43, borderRadius: 23, backgroundColor: C.pale, alignItems: 'center', justifyContent: 'center' }, avatarLarge: { width: 58, height: 58, borderRadius: 30, backgroundColor: C.pale, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 13 }, avatarText: { color: C.accent, fontSize: 20, fontWeight: '900' }, accountCopy: { flex: 1 }, accountName: { color: C.ink, fontSize: 14, fontWeight: '800' }, premiumBanner: { backgroundColor: '#FBE8E1', borderColor: '#F1D5CC' }, proBannerTag: { color: C.accent, fontSize: 9, fontWeight: '900', letterSpacing: 1.1 }, row: { minHeight: 48, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F0EBE3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, rowLabel: { color: C.ink, fontSize: 14, lineHeight: 18, fontWeight: '600', flexShrink: 1, fontFamily: 'InterSemiBold' }, rowEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 }, rowValue: { color: C.muted, fontSize: 12, lineHeight: 16, fontFamily: 'InterRegular' }, chevron: { color: '#938C84', fontSize: 21 }, proPill: { color: C.accent, backgroundColor: C.pale, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 3, fontSize: 8, fontWeight: '900', letterSpacing: 0.4 }, version: { textAlign: 'center', color: '#948C83', fontSize: 9, letterSpacing: 1, marginVertical: 20 },
   groupLabel: { color: C.muted, fontSize: 9, fontWeight: '900', letterSpacing: 1.2, marginTop: 14, marginBottom: 5 }, selectedChip: { backgroundColor: C.pale, borderWidth: 1, borderColor: C.accent }, selectedText: { color: C.accent }, stepper: { flexDirection: 'row', alignItems: 'center', gap: 14 }, stepperSign: { color: C.accent, fontSize: 21, fontWeight: '800' }, profileMeta: { textAlign: 'center', color: C.muted, fontSize: 11, marginTop: 9, marginBottom: 16 }, fieldLabel: { color: C.ink, fontSize: 11, fontWeight: '800', marginTop: 10 },
   freeTagInline: { color: C.accent }, checkMark: { color: C.accent, fontWeight: '900', width: 25 }, premiumHero: { alignItems: 'center', paddingTop: 15, paddingBottom: 12 }, premiumList: { paddingHorizontal: 17 }, planCard: { minHeight: 68, borderRadius: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, padding: 13, marginBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 12 }, planSelected: { borderColor: C.accent, backgroundColor: '#FCE8E1', borderWidth: 1.5 }, planRadio: { width: 20, height: 20, borderRadius: 11, borderWidth: 1.5, borderColor: C.accent, alignItems: 'center', justifyContent: 'center' }, radioDot: { width: 10, height: 10, borderRadius: 6, backgroundColor: C.accent }, planCopy: { flex: 1 }, planTitle: { color: C.ink, fontSize: 13, fontWeight: '800' }, planSub: { color: C.muted, fontSize: 10, marginTop: 4 }, legalCopy: { color: C.muted, fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: 12 }, previewText: { color: C.muted, textDecorationLine: 'underline', fontSize: 11, textAlign: 'center', marginTop: 13, marginBottom: 10 },
-  customExercise: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }, savedMessage: { color: C.accent, textAlign: 'center', fontWeight: '700', fontSize: 12, marginTop: 12 }, tabBar: { height: 64, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.white, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, gap: 4 }, tabItem: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 4 }, tabItemActive: { backgroundColor: '#F7E6E0' }, tabIcon: { color: '#A1988F', fontSize: 20 }, tabLabel: { color: '#66625D', fontSize: 12, fontWeight: '600' }, tabActive: { color: '#7A2E1E', fontWeight: '600' },
+  customExercise: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }, savedMessage: { color: C.accent, textAlign: 'center', fontWeight: '700', fontSize: 12, marginTop: 12 },
+  settingsPage: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 24 }, settingsBackButton: { width: 36, height: 36, borderRadius: 8, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line }, settingsHeaderCenter: { alignItems: 'flex-start' }, settingsProPill: { minHeight: 28, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', gap: 4 }, settingsProText: { color: C.white, fontSize: 12, lineHeight: 16, fontFamily: 'InterSemiBold' }, settingsPlanPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: '#F5EBD8' }, settingsPlanText: { color: '#4A3723', fontSize: 11, lineHeight: 14, fontFamily: 'InterSemiBold' }, settingsGroup: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, overflow: 'hidden' }, settingsRow: { minHeight: 60, paddingHorizontal: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: C.line }, settingsLastRow: { borderBottomWidth: 0 }, settingsRowPressed: { backgroundColor: '#F4EFE9' }, settingsRowLead: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }, settingsRowIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' }, settingsRowIconSecondary: { backgroundColor: '#F5EBD8' }, settingsRowIconNeutral: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' }, settingsRowLabel: { color: C.ink, fontSize: 14, lineHeight: 20, fontFamily: 'InterRegular', flexShrink: 1 }, settingsRowTrail: { flexDirection: 'row', alignItems: 'center', gap: 4 }, settingsRowValue: { color: C.accent, fontSize: 12, lineHeight: 14, fontFamily: 'InterSemiBold' },
+  subscriptionPlanCard: { padding: 16, gap: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12 }, subscriptionPlanHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }, subscriptionPlanCopy: { flex: 1, gap: 4 }, subscriptionPlanTitle: { color: C.ink, fontSize: 18, lineHeight: 24, fontFamily: 'SpaceGroteskSemiBold' }, subscriptionPlanDescription: { color: C.muted, fontSize: 12, lineHeight: 17, fontFamily: 'InterRegular' }, subscriptionPlanIcon: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' }, subscriptionFeatureRow: { minHeight: 68, paddingHorizontal: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderBottomColor: C.line }, subscriptionFeatureLead: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }, subscriptionFeatureCopy: { flex: 1, gap: 2 }, subscriptionFeatureIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' }, subscriptionFeatureBadge: { color: C.muted, fontSize: 10, lineHeight: 14, fontFamily: 'InterSemiBold', backgroundColor: '#EDE6DF', borderRadius: 99, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 3 },
+  settingsSection: { gap: 8 }, settingsHeading: { color: C.ink, fontSize: 18, lineHeight: 24, fontFamily: 'SpaceGroteskSemiBold' }, settingsControlRow: { minHeight: 60, paddingHorizontal: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderBottomColor: C.line }, settingsControlLast: { borderBottomWidth: 0 }, settingsControlLead: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }, settingsControlLabel: { color: C.ink, fontSize: 14, lineHeight: 20, fontFamily: 'InterRegular', flexShrink: 1 }, segmentControl: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 6, backgroundColor: '#F4EFE9' }, segmentOption: { minHeight: 28, paddingHorizontal: 10, borderRadius: 4, alignItems: 'center', justifyContent: 'center' }, segmentSelected: { backgroundColor: C.accent }, segmentText: { color: C.muted, fontSize: 11, lineHeight: 14, fontFamily: 'InterSemiBold' }, segmentTextSelected: { color: C.white }, settingsStepper: { flexDirection: 'row', alignItems: 'center', gap: 8 }, settingsStepButton: { width: 28, height: 28, borderRadius: 6, backgroundColor: '#F4EFE9', alignItems: 'center', justifyContent: 'center' }, settingsStepText: { color: C.ink, fontSize: 18, lineHeight: 22, fontFamily: 'JetBrainsMonoSemiBold' }, settingsStepValue: { color: C.ink, minWidth: 28, textAlign: 'center', fontSize: 12, lineHeight: 16, fontFamily: 'JetBrainsMonoSemiBold' }, settingsDestructive: { minHeight: 48, borderRadius: 999, backgroundColor: '#F9DEDC', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, settingsDestructiveText: { color: '#8C1D18', fontSize: 14, lineHeight: 20, fontFamily: 'InterSemiBold' },
+  settingsSectionTitle: { color: C.ink, fontSize: 16, lineHeight: 22, fontFamily: 'SpaceGroteskSemiBold' }, settingsDescription: { color: C.muted, fontSize: 12, lineHeight: 16, fontFamily: 'InterRegular', marginTop: 2 }, settingsBodyText: { color: C.muted, fontSize: 14, lineHeight: 20, fontFamily: 'InterRegular' }, settingsValue: { color: C.accent, fontSize: 12, lineHeight: 16, fontFamily: 'JetBrainsMonoSemiBold' }, reminderIntro: { minHeight: 76, paddingHorizontal: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: C.line }, reminderIntroCopy: { flex: 1, minWidth: 0 }, reminderTimes: { padding: 16, gap: 12 }, reminderTimeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, reminderTimeValue: { color: C.accent, fontSize: 18, lineHeight: 24, fontFamily: 'JetBrainsMonoSemiBold' }, reminderTimeOptions: { flexDirection: 'row', gap: 8 }, reminderTimeOption: { flex: 1, minHeight: 40, borderRadius: 6, backgroundColor: '#F4EFE9', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }, reminderTimeSelected: { backgroundColor: '#F5EBD8', borderWidth: 2, borderColor: C.accent }, reminderTimeText: { color: C.ink, fontSize: 11, lineHeight: 16, fontFamily: 'JetBrainsMonoSemiBold' }, reminderTimeTextSelected: { color: C.accent }, repeatHeading: { paddingHorizontal: 16, paddingTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, repeatDays: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16, flexDirection: 'row', gap: 6 }, repeatDay: { flex: 1, height: 40, borderRadius: 6, backgroundColor: '#F4EFE9', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }, repeatDaySelected: { backgroundColor: C.accent, borderColor: C.accent }, repeatDayText: { color: C.muted, fontSize: 12, lineHeight: 16, fontFamily: 'InterSemiBold' }, repeatDayTextSelected: { color: C.white }, reminderProtection: { minHeight: 72, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12 }, reminderProtectionIcon: { width: 40, height: 40, borderRadius: 6, backgroundColor: '#F5EBD8', alignItems: 'center', justifyContent: 'center' },
+  tabBar: { height: 64, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.white, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, gap: 4 }, tabItem: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 4 }, tabItemActive: { backgroundColor: '#F7E6E0' }, tabIcon: { color: '#A1988F', fontSize: 20 }, tabLabel: { color: '#66625D', fontSize: 12, fontWeight: '600' }, tabActive: { color: '#7A2E1E', fontWeight: '600' },
 });

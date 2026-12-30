@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { JetBrainsMono_600SemiBold, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
@@ -27,14 +28,14 @@ const formatTime = (value: number) => `${String(Math.floor(value / 60)).padStart
 
 export default function WorkoutRestScreen({ nextExercise, nextDetail, nextDuration, nextNumber, exerciseCount, remainingSeconds, onAddTime, onSetRestTime, onSkip, onExit, previewSource }: Props) {
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [cueExpanded, setCueExpanded] = useState(true);
-  const [presetsOpen, setPresetsOpen] = useState(true);
+  const [cueExpanded, setCueExpanded] = useState(false);
+  const [presetsOpen, setPresetsOpen] = useState(false);
   const [fontsLoaded] = useFonts({ InterRegular: Inter_400Regular, InterSemiBold: Inter_600SemiBold, JetBrainsMonoSemiBold: JetBrainsMono_600SemiBold, JetBrainsMonoBold: JetBrainsMono_700Bold, SpaceGroteskSemiBold: SpaceGrotesk_600SemiBold });
 
   return <View style={styles.page}>
     <View style={styles.stage}>
-      <Image source={previewSource} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" accessibilityLabel={`Athlete demonstrating ${nextExercise}`} />
-      <View pointerEvents="none" style={styles.stageShade} />
+      <Image source={previewSource} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityLabel={`Athlete demonstrating ${nextExercise}`} />
+      <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.25)', 'rgba(0,0,0,0)']} style={styles.stageShade} />
       <View style={styles.stageControls}>
         <Pressable accessibilityRole="button" accessibilityLabel="Exit workout" onPress={onExit} style={styles.stageButton}><AppIcon name="close" size={20} color={C.ink} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={soundEnabled ? 'Mute countdown sound' : 'Enable countdown sound'} accessibilityState={{ checked: soundEnabled }} onPress={() => setSoundEnabled((value) => !value)} style={styles.stageButton}><AppIcon name={soundEnabled ? 'audio' : 'audioOff'} size={20} color={soundEnabled ? C.primary : C.muted} /></Pressable>
@@ -74,9 +75,9 @@ export default function WorkoutRestScreen({ nextExercise, nextDetail, nextDurati
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, width: '100%', maxWidth: 390, alignSelf: 'center', minHeight: '100%', backgroundColor: C.background },
+  page: { flex: 1, width: '100%', minHeight: '100%', backgroundColor: C.background },
   stage: { height: 380, width: '100%', backgroundColor: C.white, overflow: 'hidden', flexShrink: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderBottomWidth: 1, borderBottomColor: C.line },
-  stageShade: { position: 'absolute', top: 0, left: 0, right: 0, height: 80, backgroundColor: 'rgba(0,0,0,0.08)' },
+  stageShade: { position: 'absolute', top: 0, left: 0, right: 0, height: 80 },
   stageControls: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   stageButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: 'rgba(234,227,220,0.6)', alignItems: 'center', justifyContent: 'center' },
   sheet: { flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, justifyContent: 'space-between', gap: 16, backgroundColor: C.background },

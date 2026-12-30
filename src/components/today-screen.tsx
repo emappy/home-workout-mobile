@@ -43,7 +43,7 @@ export default function TodayScreen({ dayIndex, completedDays, exerciseCount, ne
   const progress = Math.max(0, Math.min(1, progressValue));
 
   return <View style={styles.page}>
-    <Pressable accessibilityRole="button" onPress={onOpenChallenges} style={({ pressed }) => [styles.hero, pressed && styles.pressed]}>
+    <View style={styles.hero}>
       <View style={styles.heroTopline}>
         <Text style={[styles.days, fontsLoaded && styles.fontMono]}>30 Days</Text>
         {resume ? <Text style={[styles.done, fontsLoaded && styles.fontMono]}>{completedExercises}/{exerciseCount} DONE</Text> : null}
@@ -59,11 +59,11 @@ export default function TodayScreen({ dayIndex, completedDays, exerciseCount, ne
         <Text style={[styles.progressValue, fontsLoaded && styles.fontMono]}>{resume ? `${Math.round(progress * 100)}%` : `${completedDays} / 30`}</Text>
       </View>
       <View accessibilityRole="progressbar" accessibilityLabel="Challenge progress" accessibilityValue={{ min: 0, max: resume ? 100 : 30, now: resume ? Math.round(progress * 100) : completedDays }} style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress * 100}%` }]} /></View>
-      <Pressable accessibilityRole="button" onPress={(event) => { event.stopPropagation(); onStartWorkout(); }} style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}>
+      <Pressable accessibilityRole="button" onPress={onStartWorkout} style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}>
         <Text style={[styles.startText, fontsLoaded && styles.fontInterSemiBold]}>{resume ? 'Resume Workout' : `Start Day ${dayIndex}`}</Text>
         <View style={styles.startArrow}><AppIcon name="arrow" size={18} color={palette.inverseText} /></View>
       </Pressable>
-    </Pressable>
+    </View>
 
     <View style={styles.sectionHeading}>
       <Text style={[styles.sectionTitle, fontsLoaded && styles.fontSpaceSemiBold]}>More 30-Day Challenges</Text>

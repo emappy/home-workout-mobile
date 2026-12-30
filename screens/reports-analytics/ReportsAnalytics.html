@@ -150,14 +150,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <div class="mx-auto w-full max-w-[390px] min-h-screen flex flex-col bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface relative">
 
-    <!-- Top App Header (Verbatim Shell) -->
+    <!-- Top App Header -->
     <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
-      <div class="flex items-center gap-gutter-sm">
-        <div class="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
-        </div>
-        <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="title-lg">Home Workout</span>
-      </div>
+      <h1 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="title-lg">
+        Reports
+      </h1>
 
       <a href="../premium-upgrade/PremiumUpgrade.html" data-component-id="button-pro-pill" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98]">
         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
@@ -170,14 +167,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Section 1: Summary Totals -->
       <section aria-labelledby="reports-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex items-baseline justify-between gap-gutter-sm">
-          <h1 id="reports-heading" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg-mobile">
-            Progress Reports
-          </h1>
-          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">
-            Last 30 Days
-          </span>
-        </div>
+
 
         <div class="grid grid-cols-3 gap-gutter-sm items-stretch">
           <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
@@ -206,9 +196,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h2 id="weekly-trend-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
             Weekly Activity
           </h2>
-          <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">
-            +18% vs last wk
-          </span>
+          <a href="../workout-history/WorkoutHistory.html" class="inline-flex items-center gap-0.5 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+            <span>All records</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          </a>
         </div>
 
         <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
@@ -250,125 +241,146 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
       </section>
 
-      <!-- Section 3: Workout History Calendar -->
-      <section aria-labelledby="history-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex items-baseline justify-between gap-gutter-sm">
-          <h2 id="history-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
-            Workout History
+      <!-- Section 4: Weight Trend & Log -->
+      <section aria-labelledby="weight-section-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="weight-section-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
+            Weight
           </h2>
-          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">
-            December 2026
-          </span>
-        </div>
-
-        <article data-component-id="card-elevated-history" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <div class="grid grid-cols-7 gap-gutter-xs text-center">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">S</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">M</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">T</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">W</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">T</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">F</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">S</span>
-          </div>
-
-          <div class="grid grid-cols-7 gap-gutter-xs">
-            <span class="h-8"></span>
-            <span class="h-8"></span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5</span>
-
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
-            <span class="h-8 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">7</span>
-            <span class="h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">8</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">10</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">11</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">12</span>
-
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">13</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">15</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">16</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">17</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">18</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19</span>
-
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">20</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">21</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">22</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">23</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">24</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">25</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">26</span>
-
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">27</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">28</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">29</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">30</span>
-            <span class="h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">31</span>
-          </div>
-        </article>
-      </section>
-
-      <!-- Section 4: Weight, Height & BMI Calculator -->
-      <section aria-labelledby="body-metrics-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex items-baseline justify-between gap-gutter-sm">
-          <h2 id="body-metrics-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
-            Weight &amp; BMI
-          </h2>
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant dark:bg-dark-surface-container-low dark:text-dark-primary dark:border-dark-outline-variant">
+          <button id="toggle-log-weight-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant dark:bg-dark-surface-container-low dark:text-dark-primary dark:border-dark-outline-variant hover:border-light-primary transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Log Weight</span>
           </button>
         </div>
 
-        <article data-component-id="card-elevated-bmi" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
-          <div class="grid grid-cols-3 gap-gutter-sm">
+        <article data-component-id="card-elevated-weight" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <!-- Current Weight Header -->
+          <div class="flex items-end justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Weight</span>
-              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">72.4 kg</span>
-              <span class="font-body text-body-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="body-sm">-1.2 kg</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Current</span>
+              <div class="flex items-baseline gap-gutter-sm">
+                <span id="reports-current-weight" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">72.4 kg</span>
+                <span id="reports-weight-delta" class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">-1.2 kg</span>
+              </div>
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Height</span>
-              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">176 cm</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">5 ft 9 in</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">BMI</span>
-              <span class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-md">23.4</span>
-              <span class="font-body text-body-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="body-sm">Healthy</span>
+            <div class="flex flex-col items-end gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Start</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">73.6 kg</span>
             </div>
           </div>
 
-          <!-- BMI Scale Bar -->
-          <div class="flex flex-col gap-gutter-xs">
-            <div class="grid grid-cols-4 gap-gutter-xs h-2 rounded-full overflow-hidden">
-              <div class="bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
-              <div class="bg-light-secondary dark:bg-dark-secondary"></div>
-              <div class="bg-light-tertiary-container dark:bg-dark-tertiary-container"></div>
-              <div class="bg-light-error dark:bg-dark-error"></div>
+          <!-- Inline Log Weight Panel (toggled by Log Weight button) -->
+          <div id="log-weight-panel" class="hidden rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <button type="button" id="reports-weight-dec" aria-label="Decrease weight" class="w-9 h-9 rounded-xs bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:border-light-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+              </button>
+              <div class="flex items-baseline justify-center gap-gutter-xs">
+                <input id="reports-weight-input" type="number" step="0.1" value="72.4" class="w-16 text-center border-0 bg-transparent p-0 font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">kg</span>
+              </div>
+              <button type="button" id="reports-weight-inc" aria-label="Increase weight" class="w-9 h-9 rounded-xs bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:border-light-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              </button>
             </div>
-            <div class="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              <span data-design-text-token="mono-sm">18.5</span>
-              <span data-design-text-token="mono-sm">25.0</span>
-              <span data-design-text-token="mono-sm">30.0</span>
+            <div class="flex items-center justify-end gap-gutter-xs">
+              <button type="button" id="cancel-log-weight-btn" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface">Cancel</button>
+              <button type="button" id="save-log-weight-btn" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-95">Save</button>
+            </div>
+          </div>
+
+          <!-- Logged Weight Line Graph -->
+          <div class="flex flex-col gap-gutter-xs">
+            <svg id="weight-trend-svg" viewBox="0 0 310 120" class="w-full h-32 overflow-visible" role="img" aria-label="Logged weight trend graph">
+              <!-- Horizontal reference gridlines -->
+              <line x1="16" y1="16" x2="294" y2="16" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="16" y1="50" x2="294" y2="50" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="16" y1="84" x2="294" y2="84" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-dasharray="3 3" stroke-width="1"></line>
+
+              <!-- Dynamic graph layers -->
+              <path id="weight-area-path" d="M 16 33.7 L 71.6 43.3 L 127.2 49.8 L 182.8 56.2 L 238.4 65.9 L 294 72.3 L 294 92 L 16 92 Z" class="fill-light-primary/10 dark:fill-dark-primary/15"></path>
+              <polyline id="weight-line-path" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="stroke-light-primary dark:stroke-dark-primary" points="16,33.7 71.6,43.3 127.2,49.8 182.8,56.2 238.4,65.9 294,72.3"></polyline>
+              <g id="weight-points-group">
+          <circle cx="16" cy="33.7" r="3.5" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-low stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="16" y="24.700000000000003" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">73.6</text>
+
+          <circle cx="71.6" cy="43.3" r="3.5" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-low stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="71.6" y="34.3" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">73.3</text>
+
+          <circle cx="127.2" cy="49.8" r="3.5" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-low stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="127.2" y="40.8" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">73.1</text>
+
+          <circle cx="182.8" cy="56.2" r="3.5" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-low stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="182.8" y="47.2" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">72.9</text>
+
+          <circle cx="238.4" cy="65.9" r="3.5" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-low stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="238.4" y="56.900000000000006" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">72.6</text>
+
+          <circle cx="294" cy="72.3" r="4.5" class="fill-light-primary dark:fill-dark-primary stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="294" y="63.3" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">72.4</text>
+        </g>
+            </svg>
+            <div id="weight-dates-row" class="flex items-center justify-between px-1 font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"><span>Dec 1</span><span>Dec 6</span><span>Dec 11</span><span>Dec 16</span><span>Dec 21</span><span>Dec 25</span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Section 5: BMI -->
+      <section aria-labelledby="bmi-section-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="bmi-section-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
+            BMI (kg/m²)
+          </h2>
+          <a href="../settings-profile/MyProfile.html" aria-label="Edit height for BMI" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary hover:text-light-primary transition-colors">
+            <span>176 cm</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+          </a>
+        </div>
+
+        <article data-component-id="card-elevated-bmi" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="reports-bmi-value" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">23.4</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">kg/m²</span>
+            </div>
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <span id="reports-bmi-dot" class="w-2.5 h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary shrink-0"></span>
+              <span id="reports-bmi-status" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Healthy weight</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="relative py-1">
+              <div class="grid grid-cols-5 gap-gutter-xs h-2.5" aria-hidden="true">
+                <div class="rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+                <div class="rounded-full bg-light-secondary dark:bg-dark-secondary"></div>
+                <div class="rounded-full bg-light-primary dark:bg-dark-primary"></div>
+                <div class="rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container"></div>
+                <div class="rounded-full bg-light-error dark:bg-dark-error"></div>
+              </div>
+              <div id="reports-bmi-marker" style="left: 35%;" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-light-inverse-surface dark:bg-dark-inverse-surface border-2 border-light-surface-container-lowest dark:border-dark-surface-container-low shadow-sm transition-all duration-200" aria-hidden="true"></div>
+            </div>
+
+            <div class="relative h-4 font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span class="absolute left-0">15</span>
+              <span class="absolute left-[20%] -translate-x-1/2">18.5</span>
+              <span class="absolute left-[40%] -translate-x-1/2">25</span>
+              <span class="absolute left-[60%] -translate-x-1/2">30</span>
+              <span class="absolute left-[80%] -translate-x-1/2">35</span>
+              <span class="absolute right-0">40</span>
             </div>
           </div>
         </article>
       </section>
 
       <!-- Section 5: Completed Challenges & Personal Records -->
-      
+
 
       <!-- Section 6: Advanced Analytics (Premium) -->
-      
+
 
       <!-- Free Tier Banner Ad -->
-      
+
 
     </main>
 
@@ -392,6 +404,131 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <script>
+    const weightLogs = [
+      { date: 'Dec 1', kg: 73.6 },
+      { date: 'Dec 6', kg: 73.3 },
+      { date: 'Dec 11', kg: 73.1 },
+      { date: 'Dec 16', kg: 72.9 },
+      { date: 'Dec 21', kg: 72.6 },
+      { date: 'Dec 25', kg: 72.4 }
+    ];
 
+    const toggleLogBtn = document.getElementById('toggle-log-weight-btn');
+    const logPanel = document.getElementById('log-weight-panel');
+    const cancelLogBtn = document.getElementById('cancel-log-weight-btn');
+    const saveLogBtn = document.getElementById('save-log-weight-btn');
+    const weightInput = document.getElementById('reports-weight-input');
+    const decBtn = document.getElementById('reports-weight-dec');
+    const incBtn = document.getElementById('reports-weight-inc');
+    const currentWeightEl = document.getElementById('reports-current-weight');
+    const weightDeltaEl = document.getElementById('reports-weight-delta');
+    const linePathEl = document.getElementById('weight-line-path');
+    const areaPathEl = document.getElementById('weight-area-path');
+    const pointsGroupEl = document.getElementById('weight-points-group');
+    const datesRowEl = document.getElementById('weight-dates-row');
+    const bmiValueEl = document.getElementById('reports-bmi-value');
+    const bmiStatusEl = document.getElementById('reports-bmi-status');
+    const bmiMarkerEl = document.getElementById('reports-bmi-marker');
 
-</body></html>
+    function renderWeightGraph() {
+      if (!linePathEl || !areaPathEl || !pointsGroupEl || !datesRowEl || weightLogs.length === 0) return;
+      const values = weightLogs.map((d) => d.kg);
+      const minW = Math.min(...values) - 0.3;
+      const maxW = Math.max(...values) + 0.3;
+      const span = Math.max(0.5, maxW - minW);
+      const leftX = 16;
+      const rightX = 294;
+      const topY = 24;
+      const bottomY = 82;
+
+      const coords = weightLogs.map((entry, idx) => {
+        const x = weightLogs.length === 1 ? (leftX + rightX) / 2 : leftX + (idx / (weightLogs.length - 1)) * (rightX - leftX);
+        const y = bottomY - ((entry.kg - minW) / span) * (bottomY - topY);
+        return { x: +x.toFixed(1), y: +y.toFixed(1), kg: entry.kg, date: entry.date };
+      });
+
+      const pointsStr = coords.map((c) => `${c.x},${c.y}`).join(' ');
+      linePathEl.setAttribute('points', pointsStr);
+
+      const areaD = `M ${coords[0].x} ${coords[0].y} ` +
+        coords.slice(1).map((c) => `L ${c.x} ${c.y}`).join(' ') +
+        ` L ${coords[coords.length - 1].x} 92 L ${coords[0].x} 92 Z`;
+      areaPathEl.setAttribute('d', areaD);
+
+      pointsGroupEl.innerHTML = coords.map((c, idx) => {
+        const isLast = idx === coords.length - 1;
+        return `
+          <circle cx="${c.x}" cy="${c.y}" r="${isLast ? 4.5 : 3.5}" class="${isLast ? 'fill-light-primary dark:fill-dark-primary' : 'fill-light-surface-container-lowest dark:fill-dark-surface-container-low'} stroke-light-primary dark:stroke-dark-primary" stroke-width="2"></circle>
+          <text x="${c.x}" y="${Math.max(11, c.y - 9)}" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-[10px]">${c.kg.toFixed(1)}</text>
+        `;
+      }).join('');
+
+      datesRowEl.innerHTML = coords.map((c) => `<span>${c.date}</span>`).join('');
+    }
+
+    function updateSummaryAndBmi(latestKg) {
+      if (currentWeightEl) currentWeightEl.textContent = `${latestKg.toFixed(1)} kg`;
+      if (weightDeltaEl) {
+        const delta = latestKg - weightLogs[0].kg;
+        const sign = delta > 0 ? '+' : '';
+        weightDeltaEl.textContent = `${sign}${delta.toFixed(1)} kg`;
+      }
+      const bmi = latestKg / (1.76 * 1.76);
+      if (bmiValueEl) bmiValueEl.textContent = bmi.toFixed(1);
+      if (bmiStatusEl) {
+        bmiStatusEl.textContent = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Healthy weight' : bmi < 30 ? 'Overweight' : 'Obese';
+      }
+      if (bmiMarkerEl) {
+        let pct = 50;
+        if (bmi <= 15) pct = 0;
+        else if (bmi < 18.5) pct = ((bmi - 15) / 3.5) * 20;
+        else if (bmi < 25) pct = 20 + ((bmi - 18.5) / 6.5) * 20;
+        else if (bmi < 30) pct = 40 + ((bmi - 25) / 5) * 20;
+        else if (bmi < 35) pct = 60 + ((bmi - 30) / 5) * 20;
+        else if (bmi < 40) pct = 80 + ((bmi - 35) / 5) * 20;
+        else pct = 100;
+        bmiMarkerEl.style.left = `${Math.max(2, Math.min(98, pct)).toFixed(1)}%`;
+      }
+    }
+
+    if (toggleLogBtn && logPanel) {
+      toggleLogBtn.addEventListener('click', () => {
+        logPanel.classList.toggle('hidden');
+      });
+    }
+    if (cancelLogBtn && logPanel) {
+      cancelLogBtn.addEventListener('click', () => {
+        logPanel.classList.add('hidden');
+      });
+    }
+    if (decBtn && weightInput) {
+      decBtn.addEventListener('click', () => {
+        const next = Math.max(20, +((parseFloat(weightInput.value) || 72.4) - 0.1).toFixed(1));
+        weightInput.value = next.toFixed(1);
+      });
+    }
+    if (incBtn && weightInput) {
+      incBtn.addEventListener('click', () => {
+        const next = Math.min(250, +((parseFloat(weightInput.value) || 72.4) + 0.1).toFixed(1));
+        weightInput.value = next.toFixed(1);
+      });
+    }
+    if (saveLogBtn && weightInput && logPanel) {
+      saveLogBtn.addEventListener('click', () => {
+        const val = parseFloat(weightInput.value);
+        if (Number.isNaN(val) || val <= 0) return;
+        const rounded = +val.toFixed(1);
+        weightLogs.push({ date: 'Today', kg: rounded });
+        if (weightLogs.length > 7) weightLogs.shift();
+        renderWeightGraph();
+        updateSummaryAndBmi(rounded);
+        logPanel.classList.add('hidden');
+      });
+    }
+
+    renderWeightGraph();
+    updateSummaryAndBmi(weightLogs[weightLogs.length - 1].kg);
+  </script>
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>

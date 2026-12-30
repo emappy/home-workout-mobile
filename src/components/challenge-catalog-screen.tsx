@@ -30,11 +30,7 @@ export default function ChallengeCatalogScreen({ programs, onSelect }: Challenge
       <Text style={styles.intro}>Build a routine at home, one day at a time. Start free, then choose a new focus whenever you’re ready.</Text>
 
       {freeProgram ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${freeProgram.title}, free challenge, ${freeProgram.progress} of 30 days complete`}
-          onPress={() => onSelect(freeProgram.title)}
-          style={({ pressed }) => [styles.featuredCard, pressed && styles.pressed]}>
+        <View style={styles.featuredCard}>
           <View style={styles.featureTopline}>
             <View style={styles.freePill}><Text style={styles.freePillText}>FREE PLAN</Text></View>
             <Text style={styles.dayCount}>{String(freeProgram.progress).padStart(2, '0')}<Text style={styles.dayTotal}> / 30</Text></Text>
@@ -47,12 +43,16 @@ export default function ChallengeCatalogScreen({ programs, onSelect }: Challenge
           </View>
           <Text style={styles.featureTitle}>{freeProgram.title}</Text>
           <Text style={styles.featureDescription}>{freeProgram.description}</Text>
-          <View style={styles.featureFooter}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${freeProgram.progress ? 'Continue' : 'Explore'} ${freeProgram.title}`}
+            onPress={() => onSelect(freeProgram.title)}
+            style={({ pressed }) => [styles.featureFooter, pressed && styles.actionPressed]}>
             <Text style={styles.featureAction}>{freeProgram.progress ? 'Continue challenge' : 'Explore challenge'}</Text>
             <View style={styles.arrowCircle}><AppIcon name="arrow" size={17} color={C.white} /></View>
-          </View>
+          </Pressable>
           <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min(freeProgram.progress / 30, 1) * 100}%` }]} /></View>
-        </Pressable>
+        </View>
       ) : null}
 
       <View style={styles.sectionHeader}>
@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
   intro: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 8, marginBottom: 19 },
   featuredCard: { backgroundColor: C.white, borderRadius: R.lg, padding: 16, borderWidth: 1, borderColor: C.line, overflow: 'hidden', marginBottom: 25 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.994 }] },
+  actionPressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
   featureTopline: { minHeight: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   freePill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, backgroundColor: '#F7E6E0' },
   freePillText: { color: C.accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },

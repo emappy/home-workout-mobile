@@ -1,17 +1,53 @@
-import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppColors as C, AppRadius as R } from '../constants/design-system';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { AppColors as C } from '../constants/design-system';
 import { AppIcon } from './ui/app-icon';
 
-type Props = { exerciseName: string; cue: string; exerciseNumber: number; remainingSeconds: number; durationSeconds: number; image: ImageSourcePropType; mode: 'Time' | 'Reps'; soundEnabled: boolean; onToggleMode: () => void; onToggleSound: () => void; onKeepGoing: () => void; onEnd: () => void };
-const clock = (value: number) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+type Props = { backdrop: ReactNode; onKeepGoing: () => void; onEnd: () => void };
 
-export default function WorkoutExitConfirmScreen({ exerciseName, cue, exerciseNumber, remainingSeconds, durationSeconds, image, mode, soundEnabled, onToggleMode, onToggleSound, onKeepGoing, onEnd }: Props) {
+export default function WorkoutExitConfirmScreen({ backdrop, onKeepGoing, onEnd }: Props) {
+  const [fontsLoaded] = useFonts({ InterRegular: Inter_400Regular, InterSemiBold: Inter_600SemiBold, SpaceGroteskBold: SpaceGrotesk_700Bold });
+
   return <View style={styles.page}>
-    <View style={styles.playerPreview}><Image source={image} resizeMode="cover" style={styles.image} /><View style={styles.previewTop}><Pressable accessibilityRole="button" accessibilityLabel="Return to workout" onPress={onKeepGoing} style={styles.round}><AppIcon name="arrowBack" size={17} color={C.ink} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel={soundEnabled ? 'Mute workout audio' : 'Enable workout audio'} onPress={onToggleSound} style={styles.round}><AppIcon name={soundEnabled ? 'audio' : 'audioOff'} size={17} color={C.ink} /></Pressable></View><View style={styles.exerciseInfo}><Text style={styles.exerciseName}>{exerciseName}</Text><Text style={styles.cue}>{cue} · {exerciseNumber === 1 ? 'Warm-Up' : 'Workout'}</Text><View style={styles.timeRow}><Text style={styles.time}>{clock(remainingSeconds)}</Text><Text style={styles.ofTime}>of {clock(durationSeconds)}</Text></View><View style={styles.track}><View style={[styles.fill, { width: `${Math.max(0, Math.min(100, ((durationSeconds - remainingSeconds) / Math.max(1, durationSeconds)) * 100))}%` }]} /></View><Pressable accessibilityRole="button" accessibilityLabel="Switch workout mode" onPress={onToggleMode} style={styles.mode}><Text style={styles.modeText}>{mode === 'Time' ? 'Timer' : 'Reps'}</Text><AppIcon name="swap" size={17} color={C.muted} /></Pressable></View></View>
-    <View style={styles.warning}><Text style={styles.warningMark}>!</Text><View><Text style={styles.heading}>End this workout?</Text><Text style={styles.copy}>Your completed exercises are saved so you can resume where you left off.</Text></View></View>
-    <Pressable accessibilityRole="button" onPress={onKeepGoing} style={styles.keep}><Text style={styles.keepText}>Keep Working Out</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={onEnd} style={styles.end}><Text style={styles.endText}>End Workout</Text></Pressable>
+    <View style={styles.backdrop} pointerEvents="none">{backdrop}</View>
+    <View style={styles.scrim} />
+    <View style={styles.dialogLayer}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss and return to workout" onPress={onKeepGoing} style={styles.dismissArea} />
+      <View accessibilityRole="alert" style={styles.dialog}>
+        <View style={styles.warningIcon}><AppIcon name="warning" size={24} color="#8C1D18" /></View>
+        <View style={styles.copyBlock}>
+          <Text style={[styles.heading, fontsLoaded && styles.fontSpaceBold]}>End this workout?</Text>
+          <Text style={[styles.copy, fontsLoaded && styles.fontInterRegular]}>Your completed exercises are saved so you can resume where you left off.</Text>
+        </View>
+        <View style={styles.actions}>
+          <Pressable accessibilityRole="button" onPress={onKeepGoing} style={({ pressed }) => [styles.keep, pressed && styles.pressed]}><Text style={[styles.buttonText, fontsLoaded && styles.fontInterSemiBold]}>Keep Working Out</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={onEnd} style={({ pressed }) => [styles.end, pressed && styles.pressed]}><Text style={[styles.buttonText, fontsLoaded && styles.fontInterSemiBold]}>End Workout</Text></Pressable>
+        </View>
+      </View>
+    </View>
   </View>;
 }
 
-const styles = StyleSheet.create({ page: { gap: 13, paddingBottom: 20 }, playerPreview: { height: 395, borderRadius: R.lg, backgroundColor: '#EDE7E1', overflow: 'hidden', position: 'relative' }, image: { width: '100%', height: 230 }, previewTop: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }, round: { width: 34, height: 34, borderRadius: 18, backgroundColor: '#FFFFFFE8', alignItems: 'center', justifyContent: 'center' }, exerciseInfo: { paddingHorizontal: 16, paddingTop: 12 }, exerciseName: { color: C.ink, fontSize: 18, fontWeight: '900' }, cue: { color: C.muted, fontSize: 9, marginTop: 4 }, timeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 14 }, time: { color: C.ink, fontSize: 30, fontWeight: '900', fontVariant: ['tabular-nums'] }, ofTime: { color: C.muted, fontSize: 10 }, track: { height: 4, backgroundColor: C.line, borderRadius: 4, marginTop: 7 }, fill: { height: 4, borderRadius: 4, backgroundColor: C.accent }, mode: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 11 }, modeText: { color: C.ink, fontSize: 9, fontWeight: '800' }, warning: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 15, borderRadius: R.md, backgroundColor: '#F8ECE7' }, warningMark: { width: 22, height: 22, overflow: 'hidden', textAlign: 'center', textAlignVertical: 'center', borderRadius: 11, backgroundColor: '#F1D7CE', color: C.accent, fontSize: 14, fontWeight: '900' }, heading: { color: C.ink, fontSize: 16, fontWeight: '900' }, copy: { color: C.muted, fontSize: 9, lineHeight: 14, marginTop: 4 }, keep: { minHeight: 51, borderRadius: 999, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }, keepText: { color: C.white, fontSize: 11, fontWeight: '900' }, end: { minHeight: 45, alignItems: 'center', justifyContent: 'center' }, endText: { color: C.ink, fontSize: 10, fontWeight: '800' } });
+const styles = StyleSheet.create({
+  page: { flex: 1, minHeight: 840, position: 'relative', backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(35,36,37,0.62)' },
+  dialogLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, padding: 16, justifyContent: 'flex-end' },
+  dismissArea: { flex: 1, width: '100%' },
+  dialog: { gap: 16, padding: 24, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.line },
+  warningIcon: { width: 44, height: 44, borderRadius: 4, backgroundColor: '#F9DEDC', alignItems: 'center', justifyContent: 'center' },
+  copyBlock: { gap: 4 },
+  heading: { color: C.ink, fontSize: 24, lineHeight: 30 },
+  copy: { color: C.muted, fontSize: 14, lineHeight: 20 },
+  actions: { gap: 8 },
+  keep: { minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, borderRadius: 999, backgroundColor: C.accent },
+  end: { minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#BA1A1A' },
+  buttonText: { color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
+  pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
+  fontInterRegular: { fontFamily: 'InterRegular' },
+  fontInterSemiBold: { fontFamily: 'InterSemiBold' },
+  fontSpaceBold: { fontFamily: 'SpaceGroteskBold' },
+});
